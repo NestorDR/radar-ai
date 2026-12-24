@@ -1,0 +1,64 @@
+# .pre-commit-config.yaml
+# Root pre-commit configuration for the radar-ai polyglot monorepo.
+# Add language-specific hooks scoped with `files:` as subprojects are added.
+
+repos:
+  # Universal hygiene, structural validation, and secret checks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      - id: detect-private-key
+
+  # ---------------------------------------------------------------------------
+  # Future domain-scoped placeholders (uncomment as each subproject is added)
+  # ---------------------------------------------------------------------------
+
+  # Stronger secret scanning (API keys, tokens, passwords in diffs):
+  # - repo: https://github.com/gitleaks/gitleaks
+  #   rev: v8.24.2
+  #   hooks:
+  #     - id: gitleaks
+
+  # Python subprojects (packages/radar-data, radar-core, radar-backend):
+  # - repo: https://github.com/astral-sh/ruff-pre-commit
+  #   rev: v0.12.12
+  #   hooks:
+  #     - id: ruff
+  #       files: ^packages/
+  #       args: ["--fix"]
+  #     - id: ruff-format
+  #       files: ^packages/
+
+  # Frontend (TypeScript / React / Vite via local pnpm scripts):
+  # - repo: local
+  #   hooks:
+  #     - id: frontend-lint
+  #       name: frontend lint
+  #       entry: pnpm --dir frontend lint
+  #       language: system
+  #       files: ^frontend/
+  #       pass_filenames: false
+
+  # Ops — shell scripts:
+  # - repo: https://github.com/shellcheck-py/shellcheck-py
+  #   rev: v0.10.0.1
+  #   hooks:
+  #     - id: shellcheck
+  #       files: ^ops/.*\.sh$
+
+  # Ops — Terraform (Hetzner DNS):
+  # - repo: https://github.com/antonbabenko/pre-commit-terraform
+  #   rev: v1.98.0
+  #   hooks:
+  #     - id: terraform_fmt
+  #       files: ^ops/terraform/
+  #     - id: terraform_validate
+  #       files: ^ops/terraform/

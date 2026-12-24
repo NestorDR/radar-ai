@@ -1,0 +1,38 @@
+# Radar AI
+
+Polyglot monorepo for **Radar AI**: quantitative market ratio analysis combined with Context-Augmented Generation (CAG), Retrieval-Augmented Generation (RAG), and agentic risk briefing workflows over a PostgreSQL + `pgvector` data platform.
+
+## About
+
+Evolution of the Radar platform (`radar-core` and `radar-infra`) developed as a final project for the [LIDR AI Engineering program](https://lidr.notion.site/ai-engineering). Each subproject is isolated with its own toolchain, dependencies, and lockfile to avoid cross-stack coupling.
+
+## Planned Architecture
+
+- **`packages/radar-data/`** *(planned)*: Shared Pydantic v2 contracts and consolidated SQL schemas/migrations (`public` and `radar_ai`).
+- **`packages/radar-core/`** *(planned)*: Quantitative batch engine (Polars, Numba, TA-Lib) computing daily/weekly market ratios.
+- **`packages/radar-backend/`** *(planned)*: FastAPI service for ratios REST API, hybrid RAG search (`pgvector` + FTS/RRF), agents, HITL checkpoints, guardrails, SSE chat, and LLM evaluation.
+- **`frontend/`** *(planned)*: Mobile-first web client (Vite, React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Table) replacing Metabase.
+- **`ops/`** *(planned)*: Docker Compose (`dev`/`prod`), Caddy, systemd timers, Hetzner DNS Terraform, and operational scripts.
+- **`knowledge/`** *(planned)*: Curated static RAG corpus for domain indicators, strategies, and ETP risks.
+
+## Project Structure
+
+```text
+radar-ai/
+├── openspec/               # Spec-Driven Development artifacts (prefixed by domain)
+├── .gitattributes          # Cross-platform line endings (Windows dev / Linux deploy)
+├── .gitignore              # Unified polyglot ignore rules
+├── AGENTS.md               # Root AI coding agent guidelines and domain routing
+└── README.md               # Monorepo overview
+```
+
+## Requirements
+
+- Git 2.50+
+- Python + [`uv`](https://docs.astral.sh/uv/) (for `packages/*`)
+- Node.js + [`pnpm`](https://pnpm.io/) (for `frontend/`)
+- Docker Desktop / Docker Compose (for local PostgreSQL + `pgvector` and Redis)
+
+## Documentation
+
+Package-level documentation, setup commands, and local `AGENTS.md` guidelines live inside each subproject directory as it is added.

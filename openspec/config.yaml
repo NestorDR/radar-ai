@@ -1,0 +1,30 @@
+schema: spec-driven
+
+context: |
+  Polyglot monorepo where each subproject is independent (owns its own manifest, lockfile, runtime, and local AGENTS.md). Do not mix dependencies across subprojects.
+  Prefix specs and changes by domain: data-*, core-*, backend-*, frontend-*, ops-*.
+  Write all OpenSpec artifacts in English.
+  Development runs on Windows 11; deployment targets Debian 13 Linux (keep LF line endings per .gitattributes).
+  Before proposing or applying a change, read only the local AGENTS.md for the affected subproject(s).
+  When potential overengineering is detected in the current step, record it explicitly in the artifact.
+
+rules:
+  proposal:
+    - Name the affected subproject(s) and domain prefix explicitly.
+    - Include an out-of-scope / non-goals section.
+  tasks:
+    - Every change that touches code MUST end with a "Post-refactor review" group, placed after implementation, tests, and docs, and before final verification.
+    - That group MUST contain a KISS/YAGNI/DRY review task, recording overengineered snippets and why they were simplified or kept in tasks.md.
+    - When the change adds or modifies structured logging, that group MUST contain a log-event audit task checking <entity>_<action>_<phase> naming and recording the final table.
+    - That group MUST contain a doc-sync audit task running `rtk git grep` across root `README.md`, affected subproject `README.md`, and `docs/` for changed symbols, routes, schemas, and log events, updating every stale reference.
+    - That group MUST contain a readability-comments task, running after the other review tasks, reviewing generated/modified code and adding concise "why" comments on non-obvious logic for a junior reader.
+    - Skip the "Post-refactor review" group only for changes with no code (docs-only or spec-only).
+
+operations:
+  apply:
+    guidance:
+      - Execute tasks with the smallest clean diff reusing existing code and standard library primitives.
+      - Run tests and linters only for the subproject(s) affected by the change, via `rtk`.
+  archive:
+    guidance:
+      - Summarize the archive outcome and affected domain(s) concisely before finishing.

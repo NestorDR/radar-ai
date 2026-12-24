@@ -1,0 +1,69 @@
+# .gitattributes
+# Ensures consistent line endings across Windows development and Linux deployments.
+# Declare files that will always have LF or explicitly CRLF line endings on checkout.
+
+# Default behavior for all text files
+* text=auto
+
+# Python & SQL (always LF)
+*.py text eol=lf
+*.sql text eol=lf
+
+# JavaScript / TypeScript / React (always LF)
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.json text eol=lf
+
+# Web Markup, Vector Graphics, and Stylesheets (always LF)
+*.html text eol=lf
+*.htm text eol=lf
+*.css text eol=lf
+*.scss text eol=lf
+*.pcss text eol=lf
+*.svg text eol=lf
+
+# Documentation, Config & Dotfiles (always LF)
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
+*.ini text eol=lf
+*.lock text eol=lf
+.env* text eol=lf
+.editorconfig text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+
+# Package Lockfiles (always LF)
+pnpm-lock.yaml text eol=lf
+
+# Linux Shell Scripts, Docker, Caddy & systemd (always LF)
+*.sh text eol=lf
+*.service text eol=lf
+*.timer text eol=lf
+Dockerfile* text eol=lf
+Caddyfile text eol=lf
+
+# Terraform (always LF)
+*.tf* text eol=lf
+*.hcl text eol=lf
+
+# Windows Scripts (explicitly CRLF)
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary Files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.woff binary
+*.woff2 binary

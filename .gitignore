@@ -1,0 +1,74 @@
+# IDEs & Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Restricted / Local project folders
+notes/
+zero/
+settings.*.yml
+*.rar
+*.tar
+*.zip
+*.7z
+
+# Environment & Secrets
+.env
+.env.*
+!.env.*.template
+
+# Logs & Caches
+logs/
+*.log
+cache/
+**/cache/
+
+# Docker local volumes
+docker_volume/
+
+# Python / uv / Testing / Linters
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+build/
+dist/
+*.egg-info/
+*.egg
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+.tox/
+.hypothesis/
+.ipynb_checkpoints/
+.python-version
+*.so
+
+# Node / pnpm / Vite
+node_modules/
+.pnpm-store/
+.vite/
+coverage/
+*.tsbuildinfo
+*.local
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.template
+tfplan
+*.plan
