@@ -19,9 +19,13 @@ Evolution of the Radar platform (`radar-core` and `radar-infra`) developed as a 
 
 ```text
 radar-ai/
+├── .agents/                # Shared agent rules (engram, rtk) and skills (ponytail)
+├── auto/                   # Local setup and harness helper scripts
 ├── openspec/               # Spec-Driven Development artifacts (prefixed by domain)
+├── .editorconfig           # Editor formatting defaults across IDEs
 ├── .gitattributes          # Cross-platform line endings (Windows dev / Linux deploy)
 ├── .gitignore              # Unified polyglot ignore rules
+├── .pre-commit-config.yaml # Root pre-commit hooks and future domain placeholders
 ├── AGENTS.md               # Root AI coding agent guidelines and domain routing
 └── README.md               # Monorepo overview
 ```
