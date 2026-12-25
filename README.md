@@ -9,7 +9,7 @@ Evolution of the Radar platform ([`radar-core`](https://github.com/NestorDR/rada
 ## Planned Architecture
 
 - **`radar-data/`** *(planned)*: Shared Pydantic v2 contracts and consolidated SQL schemas/migrations (`public` and `radar_ai`).
-- **`radar-core/`** *(planned)*: Quantitative batch engine (Polars, Numba, TA-Lib) computing daily/weekly market ratios.
+- **`radar-core/`**: Quantitative batch engine (Polars, Numba, TA-Lib) computing daily/weekly market ratios.
 - **`radar-backend/`** *(planned)*: FastAPI service for ratios REST API, hybrid RAG search (`pgvector` + FTS/RRF), agents, HITL checkpoints, guardrails, SSE chat, and LLM evaluation.
 - **`frontend/`** *(planned)*: Mobile-first web client (Vite, React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Table) replacing Metabase.
 - **`ops/`** *(planned)*: Docker Compose (`dev`/`prod`), Caddy, systemd timers, Hetzner DNS Terraform, and operational scripts.
@@ -22,6 +22,7 @@ radar-ai/
 ├── .agents/                # Shared agent rules (engram, rtk) and skills (ponytail)
 ├── auto/                   # Local setup and harness helper scripts
 ├── openspec/               # Spec-Driven Development artifacts (prefixed by domain)
+├── radar-core/             # Quantitative batch engine (Polars, Numba, TA-Lib)
 ├── .editorconfig           # Editor formatting defaults across IDEs
 ├── .gitattributes          # Cross-platform line endings (Windows dev / Linux deploy)
 ├── .gitignore              # Unified polyglot ignore rules
