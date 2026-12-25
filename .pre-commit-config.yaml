@@ -14,7 +14,7 @@ repos:
       - id: check-toml
       - id: check-json
       - id: check-added-large-files
-        args: ["--maxkb=1024"]
+        args: [ "--maxkb=1024" ]
       - id: detect-private-key
 
   # ---------------------------------------------------------------------------
@@ -28,14 +28,14 @@ repos:
   #     - id: gitleaks
 
   # Python subprojects (radar-data, radar-core, radar-backend):
-  # - repo: https://github.com/astral-sh/ruff-pre-commit
-  #   rev: v0.12.12
-  #   hooks:
-  #     - id: ruff
-  #       files: ^(radar-data|radar-core|radar-backend)/
-  #       args: ["--fix"]
-  #     - id: ruff-format
-  #       files: ^(radar-data|radar-core|radar-backend)/
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.12.12
+    hooks:
+      - id: ruff
+        files: ^(radar-core)/   # ^(radar-data|radar-core|radar-backend)/
+        args: ["--fix"]         # Automatically fix issues when possible
+      # - id: ruff-format
+      #  files: ^(radar-data|radar-core|radar-backend)/
 
   # Frontend (TypeScript / React / Vite via local pnpm scripts):
   # - repo: local
