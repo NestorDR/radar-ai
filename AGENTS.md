@@ -19,9 +19,9 @@ When working from the monorepo root, read **only** the local `AGENTS.md` for the
 
 | Directory | Stack / Scope | Local Guidelines |
 | :--- | :--- | :--- |
-| `packages/radar-data/` | Pydantic v2 models, SQL schemas, migrations | `packages/radar-data/AGENTS.md` *(when added)* |
-| `packages/radar-core/` | Python batch engine (Polars, Numba, TA-Lib) | `packages/radar-core/AGENTS.md` *(when added)* |
-| `packages/radar-backend/` | FastAPI, RAG (`pgvector`), agents, evals | `packages/radar-backend/AGENTS.md` *(when added)* |
+| `radar-data/` | Pydantic v2 models, SQL schemas, migrations | `radar-data/AGENTS.md` *(when added)* |
+| `radar-core/` | Python batch engine (Polars, Numba, TA-Lib) | `radar-core/AGENTS.md` *(when added)* |
+| `radar-backend/` | FastAPI, RAG (`pgvector`), agents, evals | `radar-backend/AGENTS.md` *(when added)* |
 | `frontend/` | Vite, React 19, TypeScript, Tailwind, `pnpm` | `frontend/AGENTS.md` *(when added)* |
 | `ops/` | Docker Compose, Caddy, systemd, Terraform | `ops/AGENTS.md` *(when added)* |
 
@@ -29,7 +29,7 @@ When working from the monorepo root, read **only** the local `AGENTS.md` for the
 - **Language**: Use English for all code, comments, docstrings, commits, specs, and documentation.
 - **Line Endings**: Follow `.gitattributes` (LF for source/config/shell/SQL/Terraform; CRLF for `.bat`/`.cmd`/`.ps1`).
 - **Traceability**: Preserve established database identifiers and domain names end-to-end. Do not introduce unsolicited renames or parallel wrapper types.
-- **Single Source of Truth**: Once added, `packages/radar-data` owns shared domain models and SQL schemas. Consumers depend on it rather than duplicating definitions.
+- **Single Source of Truth**: Once added, `radar-data/` owns shared domain models and SQL schemas. Consumers depend on it rather than duplicating definitions.
 - **Secrets**: Never commit `.env` files, API keys, Terraform state, or `.tfvars` files. Only `*.template` files are tracked.
 
 ## 5. Harness & Developer Workflows

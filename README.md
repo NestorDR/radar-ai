@@ -4,13 +4,13 @@ Polyglot monorepo for **Radar AI**: quantitative market ratio analysis combined 
 
 ## About
 
-Evolution of the Radar platform (`radar-core` and `radar-infra`) developed as a final project for the [LIDR AI Engineering program](https://lidr.notion.site/ai-engineering). Each subproject is isolated with its own toolchain, dependencies, and lockfile to avoid cross-stack coupling.
+Evolution of the Radar platform ([`radar-core`](https://github.com/NestorDR/radar-core) and [`radar-infra`](https://github.com/NestorDR/radar-infra)) developed as a final project for the [LIDR AI Engineering program](https://lidr.notion.site/ai-engineering). Each subproject is isolated with its own toolchain, dependencies, and lockfile to avoid cross-stack coupling.
 
 ## Planned Architecture
 
-- **`packages/radar-data/`** *(planned)*: Shared Pydantic v2 contracts and consolidated SQL schemas/migrations (`public` and `radar_ai`).
-- **`packages/radar-core/`** *(planned)*: Quantitative batch engine (Polars, Numba, TA-Lib) computing daily/weekly market ratios.
-- **`packages/radar-backend/`** *(planned)*: FastAPI service for ratios REST API, hybrid RAG search (`pgvector` + FTS/RRF), agents, HITL checkpoints, guardrails, SSE chat, and LLM evaluation.
+- **`radar-data/`** *(planned)*: Shared Pydantic v2 contracts and consolidated SQL schemas/migrations (`public` and `radar_ai`).
+- **`radar-core/`** *(planned)*: Quantitative batch engine (Polars, Numba, TA-Lib) computing daily/weekly market ratios.
+- **`radar-backend/`** *(planned)*: FastAPI service for ratios REST API, hybrid RAG search (`pgvector` + FTS/RRF), agents, HITL checkpoints, guardrails, SSE chat, and LLM evaluation.
 - **`frontend/`** *(planned)*: Mobile-first web client (Vite, React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Table) replacing Metabase.
 - **`ops/`** *(planned)*: Docker Compose (`dev`/`prod`), Caddy, systemd timers, Hetzner DNS Terraform, and operational scripts.
 - **`knowledge/`** *(planned)*: Curated static RAG corpus for domain indicators, strategies, and ETP risks.
@@ -33,7 +33,7 @@ radar-ai/
 ## Requirements
 
 - Git 2.50+
-- Python + [`uv`](https://docs.astral.sh/uv/) (for `packages/*`)
+- Python + [`uv`](https://docs.astral.sh/uv/) (for `radar-data/`, `radar-core/`, `radar-backend/`)
 - Node.js + [`pnpm`](https://pnpm.io/) (for `frontend/`)
 - Docker Desktop / Docker Compose (for local PostgreSQL + `pgvector` and Redis)
 

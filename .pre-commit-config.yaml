@@ -27,15 +27,15 @@ repos:
   #   hooks:
   #     - id: gitleaks
 
-  # Python subprojects (packages/radar-data, radar-core, radar-backend):
+  # Python subprojects (radar-data, radar-core, radar-backend):
   # - repo: https://github.com/astral-sh/ruff-pre-commit
   #   rev: v0.12.12
   #   hooks:
   #     - id: ruff
-  #       files: ^packages/
+  #       files: ^(radar-data|radar-core|radar-backend)/
   #       args: ["--fix"]
   #     - id: ruff-format
-  #       files: ^packages/
+  #       files: ^(radar-data|radar-core|radar-backend)/
 
   # Frontend (TypeScript / React / Vite via local pnpm scripts):
   # - repo: local
