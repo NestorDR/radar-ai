@@ -56,16 +56,17 @@ if exist "docker_volumes\postgres" (
     )
 )
 
-set "ENV_FILE_ARG="
-if exist "envs\.env.!TARGET_DEPLOY!" (
-    set "ENV_FILE_ARG=--env-file envs/.env.!TARGET_DEPLOY!"
+if not exist "envs\.env.!TARGET_DEPLOY!" (
+    echo Error: Missing envs\.env.!TARGET_DEPLOY!. Copy envs\.env.!TARGET_DEPLOY!.template and set your local credentials.
+    set "_EXIT_CODE=2"
+    goto end
 )
 
 :: Build and launch all services as detached and wait for healthchecks
-docker compose !ENV_FILE_ARG! -f docker-compose.!TARGET_DEPLOY!.yml -p radar-ai-!TARGET_DEPLOY! up -d --wait || goto command_failed
+docker compose --env-file envs/.env.!TARGET_DEPLOY! -f docker-compose.!TARGET_DEPLOY!.yml -p radar-ai-!TARGET_DEPLOY! up -d --wait || goto command_failed
 
 :: Apply pending SQL migrations and record versions in public.schema_migrations
-uv run --project ..\radar-data --locked !ENV_FILE_ARG! python -m radar_data.migrate || goto command_failed
+uv run --project ..\radar-data --locked --env-file envs/.env.!TARGET_DEPLOY! python -m radar_data.migrate || goto command_failed
 
 echo [SUCCESS] !TARGET_DEPLOY! Environment is up.
 echo !DATE! !TIME!
