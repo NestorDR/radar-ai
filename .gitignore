@@ -27,7 +27,7 @@ cache/
 **/cache/
 
 # Docker local volumes
-docker_volume/
+docker_volumes/
 
 # Python / uv / Testing / Linters
 .venv/
