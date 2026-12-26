@@ -12,7 +12,7 @@ To eliminate catastrophic tail risk while preserving strategy profitability and 
 
 ## 1. Empirical Benchmark & Alternative Evaluation
 
-A benchmark evaluating 15 stop-loss configurations was conducted across all 79 actively traded symbols configured in `settings.yml` (over 333,000 historical trades evaluated across Daily and Weekly timeframes).
+A benchmark evaluating 15 stop-loss configurations was conducted across the 79 actively traded symbols configured in `settings.yml` at benchmark time (historical benchmark universe; current `settings.yml` lists 123 symbols, over 333,000 historical trades evaluated across Daily and Weekly timeframes).
 
 ### 1.1 Comparative Benchmark Matrix
 
@@ -94,7 +94,7 @@ stop_loss_cap_daily: 0.12   # 12% maximum loss for Intraday and Daily timeframes
 stop_loss_cap_weekly: 0.18  # 18% maximum loss for Weekly and Monthly timeframes
 ```
 
-When omitted or set to `null`, the settings singleton safely falls back to the default constants (`0.12` and `0.18`). To disable clamping programmatically or in testing and restore unconstrained Mogalef levels, set caps to `0.0`:
+When omitted, `Settings` falls back to the default constants (`0.12` and `0.18`). Explicit `null` or non-numeric values raise `ValueError` via `Settings._parse_float()`. To disable clamping in `settings.yml` or via runtime/test overrides and restore unconstrained Mogalef levels, set caps to `0.0`:
 
 ```python
 # Disabling clamping in tests or runtime overrides:
@@ -112,11 +112,13 @@ _DEFAULT_STOP_LOSS_CAP_DAILY: Final[float] = 0.12
 _DEFAULT_STOP_LOSS_CAP_WEEKLY: Final[float] = 0.18
 ```
 
-Settings initialization adheres strictly to KISS and DRY principles without auxiliary helper methods or converting internal YAML configurations into public instance attributes:
+Settings initialization uses `Settings._parse_float()`, which reads `config.get(setting_name, default)` and converts via `float(...)`, preserving `0.0` to disable clamping while raising `ValueError` on `null` or invalid input:
 
 ```python
-self.stop_loss_cap_daily: float = float(config_.get('stop_loss_cap_daily') or _DEFAULT_STOP_LOSS_CAP_DAILY)
-self.stop_loss_cap_weekly: float = float(config_.get('stop_loss_cap_weekly') or _DEFAULT_STOP_LOSS_CAP_WEEKLY)
+self.stop_loss_cap_daily: float = self._parse_float(
+    config_, 'stop_loss_cap_daily', _DEFAULT_STOP_LOSS_CAP_DAILY)
+self.stop_loss_cap_weekly: float = self._parse_float(
+    config_, 'stop_loss_cap_weekly', _DEFAULT_STOP_LOSS_CAP_WEEKLY)
 ```
 
 ### 3.3 Programmatic Access via Settings Singleton
@@ -135,15 +137,14 @@ print(f"Weekly Cap: {settings.stop_loss_cap_weekly}")  # 0.18
 
 The implementation is covered by automated unit and integration tests:
 
-1. **Settings Ingestion & Nullable Semantics**:
-   - `tests/test_settings.py`: Validates default loading from `settings.yml`, custom YAML overrides, nullable `null` fallback, and test assertions verified directly against module default constants (`_DEFAULT_STOP_LOSS_CAP_DAILY`, `_DEFAULT_STOP_LOSS_CAP_WEEKLY`).
+1. **Settings Ingestion & Validation**:
+   - `tests/test_settings.py`: Validates default loading from `settings.yml`, custom YAML overrides, invalid/`null` value rejection (`ValueError`), and test assertions verified directly against module default constants (`_DEFAULT_STOP_LOSS_CAP_DAILY`, `_DEFAULT_STOP_LOSS_CAP_WEEKLY`).
 2. **Strategy Vectorized Clamping**:
    - `tests/domain/strategies/test_base_strategy.py`:
-     - `test_identify_where_to_stop_loss_daily_clamping`: Confirms daily 12% symmetric clamping.
-     - `test_identify_where_to_stop_loss_weekly_clamping`: Confirms weekly 18% symmetric clamping.
+     - `test_identify_where_to_stop_loss_clamps_wide_corridors_to_timeframe_cap`: Parametrized test confirming daily 12% and weekly 18% symmetric clamping.
      - `test_identify_where_to_stop_loss_preserves_tighter_corridors`: Verifies tighter Mogalef bands (e.g. 5%) are not widened.
      - `test_identify_where_to_stop_loss_disabled_cap`: Validates unconstrained passthrough when caps are disabled (`0.0`).
      - `test_identify_where_to_stop_loss_full_calculation_respects_clamping`: Tests end-to-end integration with computed Mogalef indicators.
 3. **Strategy Regression Parity**:
    - `tests/domain/strategies/test_rsi2b.py` and `tests/domain/strategies/test_rsirc.py`.
-   - `tests/domain/strategies/test_rsi2b_fused_parity.py` and `tests/domain/strategies/test_rsirc_fused_parity.py`.
+   - `tests/domain/strategies/parity/test_rsi2b_fused_parity.py` and `tests/domain/strategies/parity/test_rsirc_fused_parity.py`.

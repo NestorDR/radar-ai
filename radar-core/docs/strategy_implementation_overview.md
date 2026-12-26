@@ -391,7 +391,7 @@ Every strategy waits for some evidence before opening. That evidence can improve
 
 ### 9.3 Fewer signals
 
-Adding conditions, especially an intermediate Rollercoaster level or a future input filter, reduces the number of accepted positions. Fewer observations make performance statistics less reliable.
+Adding conditions, especially an intermediate Rollercoaster level or an entry input filter, reduces the number of accepted positions. Fewer observations make performance statistics less reliable.
 
 ### 9.4 Market changes
 
@@ -418,4 +418,4 @@ RsiRollerCoaster  →  RSI Rollercoaster
 RsiStrategyABC    →  shared RSI stop-loss preparation
 ```
 
-RSI(14) is calculated once per timeframe and shared by the RSI strategies. Mogalef Bands are also calculated once per timeframe when either RSI band strategy is enabled, applying logarithmic scaling by default with automatic linear fallback when non-positive prices are present. The detailed filtering and lifecycle rules are then applied separately to each strategy's own signal process.
+RSI(14) is calculated once per timeframe and shared by the RSI strategies. Mogalef Bands are also calculated once per timeframe when either RSI band strategy is enabled, applying logarithmic scaling by default with automatic linear fallback when non-positive prices are present. When `rsi_input_filter` is configured (default `'price_action'`), vectorized entry eligibility masks (`src/radar_core/domain/filters/`) are precomputed once per timeframe and injected into `RsiTwoBands` and `RsiRollerCoaster` (see [RSI Strategies Input Filtering](rsi_strategies_input_filtering.md)). The detailed filtering and lifecycle rules are then applied separately to each strategy's own signal process.

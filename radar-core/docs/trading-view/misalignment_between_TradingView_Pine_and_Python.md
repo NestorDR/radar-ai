@@ -13,8 +13,8 @@ lowerMultiplier = input.float(2.0, ...)
 It calculates:
 
 ```
-activeUpperBand := linearRegression + upperMultiplier * regressionStdev
-activeLowerBand := linearRegression - lowerMultiplier * regressionStdev
+activeUpperLevel := linearRegression + (upperMultiplier * regressionStdev)
+activeLowerLevel := linearRegression - (lowerMultiplier * regressionStdev)
 ```
 
 
@@ -46,11 +46,11 @@ This means Python accepts configurations that cannot be selected in the Pine UI.
 Pine maintains:
 
 ```
-activeMidLine := linearRegression
+activeMidLevel := linearRegression
 ```
 
 
-only when the corridor is initialized or reset, then plots that stepped central line.
+only when the corridor is initialized or reset, then plots that stepped central line (`plotMidLine` alongside `plotUpperBand` and `plotLowerBand`).
 
 Python calculates only:
 
@@ -81,10 +81,10 @@ For the normal TA-Lib warm-up sequence, where `NaN` values occur only before the
 
 ### 5. Initialization condition is structurally different
 
-Pine initializes based on the upper band being `na`:
+Pine initializes based on the upper level being `na`:
 
 ```
-if na(activeUpperBand) or (...)
+if na(activeUpperLevel) or (...)
 ```
 
 
@@ -109,6 +109,12 @@ pl.Series("MogalefUpper", upper_band_).fill_nan(value=None)
 TradingView represents unavailable values as Pine `na` and plots gaps or unavailable values according to Pine’s plotting behavior.
 
 This is conceptually equivalent for the initial warm-up period, but not necessarily for later intermittent invalid rows because Python explicitly emits nulls on those rows while Pine can continue plotting previously active levels.
+
+### 7. Non-positive typical prices (`typicalPrice <= 0`)
+
+Python (`src/radar_core/domain/technical/volatility.py`) checks `np.any(typical_price_ <= 0.0)` and automatically falls back to linear scale when non-positive typical prices are present, preventing `NaN` corruption in TA-Lib accumulators.
+
+Pine (`docs/trading-view/standard_mogalef_bands.pine`) evaluates `math.log(typicalPrice)` unconditionally when `useLogScale` is enabled, with no automatic linear fallback.
 
 ## Logic that is aligned
 
@@ -141,3 +147,4 @@ The material differences are:
 3. Pine plots a stepped middle line; Python intentionally omits it (preserves the strict two-column contract `MogalefUpper` and `MogalefLower`).
 4. Intermittent `NaN` values after initialization are handled differently.
 5. Both implementations now support scale-invariant logarithmic calculation (`log_scale`), ensuring `MogalefLower > 0` and preventing negative stop loss levels on high-volatility assets.
+6. Python automatically falls back to linear scale when `typical_price <= 0.0`, whereas Pine evaluates `math.log(typicalPrice)` unconditionally when `useLogScale` is enabled.

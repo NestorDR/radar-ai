@@ -35,7 +35,7 @@ The input filtering subsystem introduces decoupled, vectorized trade entry filte
 
 ### Key Architectural Tenets
 1. **Precomputed Vectorized Masks**: Evaluated once per timeframe in Polars/NumPy rather than repeatedly re-evaluating conditions inside high-dimensional parameter loops.
-2. **Decoupled Numba JIT Kernels**: Pure module-level functions decorated with `@njit(cache=True)` accept 1D boolean NumPy arrays (`eligible_mask: np.ndarray | None`) and perform zero-overhead register-level checks.
+2. **Decoupled Numba JIT Kernels**: Pure module-level functions decorated with `@njit(cache=True)` accept 1D boolean NumPy arrays (`is_input_eligible: np.ndarray | None`) and perform zero-overhead register-level checks.
 3. **Zero-Allocation Baseline**: When filtering is set to `'none'`, `'baseline'`, `''`, or `None`, the registry returns `(None, None)` directly, bypassing memory allocation and preserving raw baseline performance.
 4. **Independent Entry Boundary**: Filters act strictly on the input signal bar $t$; once a trade entry is accepted, the existing exit rules, stop-loss scanning, and trade finalization remain unchanged.
 
@@ -72,7 +72,7 @@ class FilterABC(ABC):
   - `'price_action'`: `PriceActionFilter`
   - `'atr_volatility'`: `AtrVolatilityFilter`
   - `'sma_trend'`: `SmaTrendFilter`
-- **`get_filter(filter_name: str, **kwargs)`**: Instantiates the requested filter class or raises `KeyError` with available filters.
+- **`get_filter(filter_name: str)`**: Instantiates the requested filter class or raises `KeyError` with available filters.
 - **`get_filter_masks(filter_name: str | None, prices_df: pl.DataFrame, is_bear: bool)`**: Factory method that handles baseline queries (`None`, `''`, `'none'`, `'baseline'`) by returning `(None, None)` without array allocation, forwarding `is_bear` to the filter instance.
 
 ### 2.3 Price Action Filter with Directional Retention Ratio (`price_action.py`)
@@ -233,39 +233,39 @@ eligible_mask_ = None if is_input_eligible is None else (is_input_eligible[0] if
 
 When baseline is configured or omitted, `get_filter_masks(...)` returns `(None, None)`; `eligible_mask_` evaluates directly to `None` without requiring conditional checks in the analyzer.
 
-The selected 1D array (`eligible_mask: np.ndarray | None`) is then dispatched to the decoupled Numba JIT screening and trade extraction kernels.
+The selected 1D array (`is_input_eligible: np.ndarray | None`) is then dispatched to the decoupled Numba JIT screening and trade extraction kernels.
 
 ### 3.3 Numba JIT Screening Kernels (`rsi2b.py`, `rsirc.py`)
 The screening kernels evaluate parameter grids entirely within JIT scalar registers:
 - `_grid_search_2b_fused`: Evaluates combinations of $(in, out)$.
 - `_grid_search_rc_fused`: Evaluates combinations of $(in, over, out)$.
 
-Both kernels accept `eligible_mask: np.ndarray | None`. Inside the loop scanning price bars:
+Both kernels accept `is_input_eligible: np.ndarray | None`. Inside the loop scanning price bars:
 
 ```python
 # Inlined scalar eligibility check in Numba kernel
-if eligible_mask is not None and not eligible_mask[i_]:
+if is_input_eligible is not None and not is_input_eligible[i_]:
     continue
 ```
 
-When `eligible_mask is None`, Numba compiles out the branch, ensuring identical performance to unfiltered execution.
+When `is_input_eligible` is `None`, Numba compiles out the branch, ensuring identical performance to unfiltered execution.
 
 ### 3.4 Zero-Allocation Baseline Architecture & Asymmetric Execution Matrix
 
 In High-Performance Computing (HPC) and Python/Numba systems, **"zero-allocation baseline"** refers to executing unfiltered code paths without allocating heap memory or introducing array lookups into the CPU execution loop.
 
 Rather than allocating a dummy array of `True` (`np.ones(...)`), which would cause heap churn and unnecessary memory lookups across 1,800 to 55,000 parameter combinations, `radar-core` uses **`None` as a first-class bypass sentinel**:
-- When a filter is set to `'none'`, `'baseline'`, `''`, or `None`, [`get_filter_masks`](/src/radar_core/domain/filters/registry.py) returns `(None, None)` directly: 0 bytes allocated, 0 computations performed.
+- When a filter is set to `'none'`, `'baseline'`, `''`, or `None`, [`get_filter_masks`](../src/radar_core/domain/filters/registry.py) returns `(None, None)` directly: 0 bytes allocated, 0 computations performed.
 - Under asymmetric filtering, the unfiltered direction returns `None` (e.g., `(None, short_mask)` for normal assets, or `(long_mask, None)` for bear assets).
 - Inside the Numba JIT inner loop:
   ```python
   # Inlined scalar eligibility check in Numba kernel
-  if eligible_mask is not None and not eligible_mask[i_]:
+  if is_input_eligible is not None and not is_input_eligible[i_]:
       continue
   ```
-- When `eligible_mask` is `None`:
+- When `is_input_eligible` is `None`:
   - **Zero Heap Allocation**: Not a single byte of array memory is allocated.
-  - **CPU Branch Elimination**: Numba evaluates `eligible_mask is not None` in scalar registers; the branch is eliminated or skipped with zero memory reads.
+  - **CPU Branch Elimination**: Numba evaluates `is_input_eligible is not None` in scalar registers; the branch is eliminated or skipped with zero memory reads.
   - **Exact Baseline Speed**: Strategy execution matches raw unfiltered throughput.
 
 #### Asymmetric Filtering Execution Matrix
@@ -331,15 +331,8 @@ Comprehensive unit tests validate the filtering subsystem:
 - Verifies analyzer orchestration, `is_bear` resolution from `SecurityRepository`, and injection of `is_input_eligible` into `identify()`.
 - Validates backward compatibility when filters are disabled.
 
-### 5.3 Standalone Evaluation & Database Auditing (`evaluation/`)
-The standalone evaluation framework evaluates strategy performance and compares tournament filter arms against baseline:
-- **Multi-Arm Benchmarking**: Benchmarks candidate filter regimes against unfiltered baseline (`'baseline'`, `'price_action'`, `'atr_volatility'`, `'sma_trend'`).
-- **Asymmetric Filter Integration**: Resolves `is_bear` for each symbol via `SecurityRepository.get_bear_symbols`, forwarding `is_bear` to `get_filter_masks`.
-- **Database Auditing Mode (`--from-db`)**: Queries PostgreSQL via `DISTINCT ON (r.symbol, s.acronym, r.timeframe, r.is_long_position)` to fetch champion positive ratios stored in the database, allowing cross-verification between in-memory simulation runs and production database records.
-- **Reporting**: Outputs console breakdown and persistent Markdown tournament summaries.
-
-### 5.4 Quality & Linting Verification
+### 5.3 Quality & Linting Verification
 - Fully compliant with Python 3.14, Polars, and Numba JIT standards.
 - 100% clean check via Ruff.
-- All 164 unit tests pass cleanly.
+- The unit test suite (232 offline unit tests plus 4 `@pytest.mark.parity` tests; 2 `@pytest.mark.integration` tests deselected by default) is verified with Pytest.
 

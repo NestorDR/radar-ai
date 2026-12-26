@@ -8,9 +8,7 @@ For details, see the [Strategy Implementation Overview](docs/strategy_implementa
 
 The analyzer downloads financial asset prices from Yahoo Finance, converts the external Pandas data to **Polars** DataFrames, and dispatches per-symbol worker processes. Each worker derives the weekly data and executes high-speed strategy evaluation using **NumPy arrays** and **Numba JIT-compiled kernels**.
 
-The project follows High Performance Practices, using concurrent symbol processing and CPU-optimized JIT kernels. Daily and weekly analyses for each symbol are evaluated sequentially within its worker. Its external runtime infrastructure is supported by the [Radar Infra](https://github.com/NestorDR/radar-infra) project.
-
-The fully operational results can be visited for public use at [Ratios](https://radar.ndromero.com/public/dashboard/6e547cac-cbc3-4354-97c3-6745d8540d83?gain_prob=0.51&profit_vs_change=-0.20&security=&signals=2&strategy=&time_frame=#theme=night).
+The project follows High Performance Practices, using concurrent symbol processing and CPU-optimized JIT kernels. Daily and weekly analyses for each symbol are evaluated sequentially within its worker. In the `radar-ai` monorepo, shared SQL schemas and domain models live in `../radar-data/`, and runtime deployment/scheduling live in `../ops/`.
 
 ## Features
 - **Hybrid Data Architecture**:
@@ -27,25 +25,17 @@ The fully operational results can be visited for public use at [Ratios](https://
 - **Database-Driven Shortability & Bear Asset Classification**: Dynamic resolution of long-only vs. short positions and inverse ETF (bear asset) asymmetric entry confirmation based on database security records.
     
 ## Prerequisites
-- Python 3.14.x
-- Recommended OS: Windows, Linux, or macOS
-- Required libraries (managed via pyproject.toml):
-  - polars
-  - yfinance
-  - numba, numpy, PyYAML, dotenvy-py, psycopg, psycopg-binary, setuptools, tzdata
-  - TA-Lib (see notes below)
-
-TA-Lib on Windows: install the prebuilt wheel noted in pyproject.toml (example shown in Installation). On non‑Windows platforms, TA-Lib can be installed from PyPI (see environment markers in pyproject.toml).
-
-Note: The project is developed on a Windows 11 host using Python 3.14, PyCharm 2026.1+, PostgreSQL 17.x, and Docker Desktop v4.88+.
+- Python 3.14 (`>=3.14, <3.15`) and [uv](https://docs.astral.sh/uv/)
+- PostgreSQL 17+
+- TA-Lib 0.6.4 (prebuilt wheel on Windows; PyPI C-extension build on Linux/macOS)
+- Docker (optional, for containerized execution)
+- Core libraries (managed via `pyproject.toml`): `polars`, `yfinance`, `numba`, `numpy`, `scikit-learn`, `scipy`, `PyYAML`, `dotenvy-py`, `psycopg`, `psycopg-binary`, `setuptools`, `tzdata`, and `ta-lib`.
 
 ## Installation
-The project uses [uv](https://docs.astral.sh/uv/) for dependency management:
-
 1. Create a virtual environment and install dependencies:
    - `uv venv`
    - `uv sync`
-   - For development tools (`ruff` and `pre-commit`), run: `uv sync --group dev --active`
+   - For development tools (`pytest`, `pytest-cov`, `ruff`, `pre-commit`), run: `uv sync --group dev --active`
 2. **Windows + TA-Lib** (if needed):
    - `uv pip install https://github.com/cgohlke/talib-build/releases/download/v0.6.4/ta_lib-0.6.4-cp314-cp314-win_amd64.whl --no-cache-dir`
 
@@ -121,23 +111,23 @@ from radar_core.domain.strategies import MovingAverage
 from radar_core.helpers.constants import DAILY, SMA
 
 # Define a list of symbols to analyze
-symbols_ = ["BTC-USD"]
+symbols_ = ['BTC-USD']
 
 # Download prices data for all symbols to be analyzed
 now_ = datetime.now(timezone.utc)
 prices_data_ = PriceProvider(long_term=False).get_prices(symbols_, now_)
 
 # Configure analyzer
-ma = MovingAverage(SMA, value_column_name="Close", ma_column_name="Sma")
+ma_ = MovingAverage(SMA, value_column_name='Close', ma_column_name='Sma')
 only_long_positions_ = False
 win_probability_threshold_ = 0.5
 
 # Iterate over symbols
 for symbol_, prices_df_ in prices_data_.items():
     # The analyzer orchestrates identify() and logging; here we just demonstrate the objects.
-    prices_df_ = prices_df_.with_columns(pl.arange(0, pl.len(), eager=False).cast(pl.Int32).alias("BarNumber"))
-    close_prices_ = prices_df_["Close"].to_numpy()
-    ma.identify(symbol_, DAILY, only_long_positions_, prices_df_, close_prices_, win_probability_threshold_)
+    prices_df_ = prices_df_.with_columns(pl.arange(0, pl.len(), eager=False).cast(pl.Int32).alias('BarNumber'))
+    close_prices_ = prices_df_['Close'].to_numpy()
+    ma_.identify(symbol_, DAILY, only_long_positions_, prices_df_, close_prices_, win_probability_threshold_)
 
     # See src/radar_core/analyzer.py for a full run.
 ```
@@ -169,68 +159,32 @@ Analysis executed from 2025-12-22 09:58:52 to 2025-12-22 09:58:59 - Elapsed time
 Note: Actual output will vary based on a symbol list, dates, and verbosity. Output blocks per symbol are buffered atomically above DEBUG verbosity; DEBUG output is streamed live.
 
 ## Configuration
-Project settings are managed by the `Settings` class, implemented as a process-local lazy singleton accessed via `get_settings()` (or `Settings()`). You can configure the application via the `src/radar_core/settings.yml` file for financial strategies and using **Environment Variables** for infrastructure-oriented settings (logging, concurrency, database connection, etc.). The singleton reads and parses both sources once during initial construction, providing a centralized snapshot (`Settings.db_conn_kwargs`, log configuration, strategy filters, and symbol lists) across all modules. The `evaluable_strategies` list accepts `sma`, `rsi_sma`, `rsi_rc`, and `rsi_2b`. The optional `rsi_input_filter` setting configures trade entry confirmation filtering for RSI band strategies (`'price_action'`, `'atr_volatility'`, `'sma_trend'`, or `'none'` / omitted for unfiltered baseline execution). The `win_probability_threshold` setting defines the minimum winning probability threshold (default `0.5`) required for any evaluated strategy setup to be persisted into the database. The `stop_loss_cap_daily` (default `0.12`) and `stop_loss_cap_weekly` (default `0.18`) settings establish maximum percentage stop-loss caps relative to Close for RSI band strategies across Daily and Weekly timeframes (see [Stop-Loss Clamping Guide](docs/timeframe_differentiated_stop_loss_clamping.md)). Shortable eligibility and bear asset classification are resolved from the database.
+Project settings are managed by the `Settings` class, implemented as a process-local lazy singleton accessed via `get_settings()` (or `Settings()`). You can configure the application via `src/radar_core/settings.yml` for financial strategies and **Environment Variables** for infrastructure-oriented settings. The singleton reads and parses both sources once during initial construction, providing a centralized snapshot (`Settings.db_conn_kwargs`, log configuration, strategy filters, and symbol lists) across all modules. The `evaluable_strategies` list accepts `sma`, `rsi_sma`, `rsi_rc`, and `rsi_2b`. The optional `rsi_input_filter` setting configures trade entry confirmation filtering for RSI band strategies (`'price_action'`, `'atr_volatility'`, `'sma_trend'`, or `'none'` / omitted for unfiltered baseline execution). `win_probability_threshold` (default `0.5`), `stop_loss_cap_daily` (default `0.12`), and `stop_loss_cap_weekly` (default `0.18`) fall back to their defaults only when omitted; explicit `null` or invalid values raise `ValueError` (use `0.0` to disable stop-loss clamping; see [Stop-Loss Clamping Guide](docs/timeframe_differentiated_stop_loss_clamping.md)). Shortable eligibility and bear asset classification are resolved from the database.
 
-### Key Environment Variables
-
-| Variable                                | Description                                                                                                                      | Default                   |
-|:----------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------|:--------------------------|
-| `RADAR_ENV`                             | `dev` loads `.env` from the `radar_core` package directory or up to two parent directories; other values use process environment | `dev`                     |
-| `RADAR_CLEAN_UNLISTED`                  | Delete stored ratios for symbols not listed in `settings.yml`                                                                    | `false`                   |
-| `RADAR_LOG_LEVEL`                       | Logging verbosity (10=DEBUG, 20=INFO, etc.)                                                                                      | `20` (INFO)               |
-| `RADAR_ENABLE_FILE_LOGGING`             | Write logs to a rotating file                                                                                                    | `false`                   |
-| `RADAR_LOG_FOLDER`                      | File-log folder, relative to the `radar_core` package when not absolute                                                          | `logs`                    |
-| `RADAR_MAX_WORKERS`                     | Number of parallel processes; non-positive values are clamped to one by `Settings`                                               | `1`                       |
-| `RADAR_SETTING_FILE`                    | Custom settings YAML path, relative to `src/radar_core` when not absolute                                                        | `settings.yml`            |
-| `RADAR_PRICE_CACHE_DIR`                 | Local or container directory where OHLCV Parquet and metadata files are stored                                                   | `/home/default/app/cache` |
-| `RADAR_PRICE_CACHE_ENABLED`             | Master toggle to enable or disable price cache use                                                                               | `true`                    |
-| `RADAR_PRICE_CACHE_IGNORE`              | When `true`, forces `PriceProvider` to bypass cache reads and perform a full download                                            | `false`                   |
-| `RADAR_PRICE_CACHE_WRITE`               | When `false`, downloads complete normally but are not written to disk                                                            | `true`                    |
-| `RADAR_PRICE_CACHE_TIMEZONE`            | IANA timezone for evaluating market session dates and trading start time                                                         | `America/New_York`        |
-| `RADAR_PRICE_CACHE_TRADING_START`       | Market trading start time (HH:MM) when corporate adjustments settle                                                              | `09:30`                   |
-| `RADAR_PRICE_CACHE_DEV_MAX_AGE_MINUTES` | Maximum cache age in minutes for automatic reuse outside trading when `RADAR_ENV=dev`                                            | `10`                      |
-| `POSTGRES_*`                            | PostgreSQL host, port, database, user, and password settings                                                                     |                           |
-| `POSTGRES_SSL_MODE`                     | PostgreSQL connection SSL mode                                                                                                   | `prefer`                  |
-| `POSTGRES_OPTIONS`                      | Optional PostgreSQL connection options passed to the connection                                                                  | unset                     |
+### Environment Variables
+See [envs/.env.core.template](envs/.env.core.template) for the full list of variables, defaults, and comments across five groups:
+- **App & YAML**: `RADAR_ENV` (`dev` searches `.env` up to 2 parent directories), `RADAR_SETTING_FILE`, `RADAR_CLEAN_UNLISTED`.
+- **Logging**: `RADAR_LOG_LEVEL`, `RADAR_ENABLE_FILE_LOGGING`, `RADAR_LOG_FOLDER`.
+- **Concurrency**: `RADAR_MAX_WORKERS` (clamped to `>= 1`).
+- **Local Price Cache**: `RADAR_PRICE_CACHE_*` (directory, enable/ignore/write flags, market timezone/open time, and dev TTL).
+- **PostgreSQL**: `POSTGRES_*` (`HOST`, `PORT`, `DB`, `USER`, `PASSWORD`, `SSL_MODE`, `OPTIONS`).
 
 ## Docker
 Containerization is available for the application environment. The multi-stage image builds the TA-Lib C library inside the container, eliminating host setup requirements. Running is envisaged through `docker compose`.
 
 ### Build and Run
 ```bash
-docker build -t radar-core:dev-0.5.0 -f docker/Dockerfile .
+docker build -t radar-core:dev-0.6.0 -f docker/Dockerfile .
 ```
 
 ### Docker Compose
-Two Compose targets are provided in `docker/`, configured via environment files in `envs/`:
+The core analyzer Compose target is provided in `docker/`, configured via `envs/.env.core`:
 - **Core Analyzer**: `docker compose -f docker/docker-compose.core.yml up -d --build` (helper: `auto\dc.cmd core`).
-- **Metabase Dashboard**: `docker compose -f docker/docker-compose.mb.yml up -d` (helper: `auto\dc.cmd mb`).
 
-Comprehensive multi-environment deployments (dev, e2e, prod) and database infrastructure are managed in [Radar Infra](https://github.com/NestorDR/radar-infra).
+Monorepo deployments, PostgreSQL/Redis services, and systemd timers are managed in `../ops/`.
 
 ## Automation Scripts
-The `auto/` directory contains Windows Command scripts to simplify common tasks:
-
-- **`auto\dc.cmd <target>`**: Helper for Docker Compose.
-  - Usage: `auto\dc.cmd core`.
-  - It handles environment file injection and project naming.
-
-- **`auto\update.cmd`**: Updates the development environment.
-  - Updates `uv`, upgrades `uv.lock`, syncs dependencies, and re-installs TA-Lib from the prebuilt wheel.
-
-- **`auto\lint.cmd`**: Automatic lint checks and corrections.
-  - Runs Ruff lint checks and autofixes; Ruff formatting is currently disabled in the script.
-
-- **`auto\test.cmd`**: Testing is implemented using `pytest`. Unit tests are located under the `tests/` directory.
-  - Unit tests run without external dependencies (no Database or Yahoo Finance access).
-
-- **`auto\cleanup.cmd`**: Cache and temporary file cleanup.
-  - Clears Python bytecode caches (`__pycache__`) and cleans Ruff cache using `uvx ruff clean`.
+The `auto/` directory contains Windows `.cmd` convenience helpers (`test.cmd`, `lint.cmd`, `update.cmd`, `cleanup.cmd`, `dc.cmd core`) to be run manually from `radar-core/`, plus `ci_test_install_talib.sh` for installing TA-Lib C headers in Linux CI environments.
 
 ## Project Status
-In active development and continuous improvement. External runtime infrastructure and end-to-end environments are managed in the [Radar Infra](https://github.com/NestorDR/radar-infra) project. This repository contains the application, database schema files, Docker services, and CI/CD workflow.
-
-## License
-This project is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). See the [LICENSE](LICENSE) file for the full license text.
-
-Under this license, if you modify this software or run it as a network service (SaaS), you must make your modified source code publicly available under the same terms.
+`radar-core` is the quantitative batch engine subproject of the `radar-ai` monorepo. Shared SQL schemas, migrations, and domain models are owned by `../radar-data/`, deployment and systemd scheduling live in `../ops/`, and monorepo CI runs from root `../.github/workflows/`.

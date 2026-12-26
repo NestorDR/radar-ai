@@ -41,3 +41,9 @@ radar-ai/
 ## Documentation
 
 Package-level documentation, setup commands, and local `AGENTS.md` guidelines live inside each subproject directory as it is added.
+
+## License
+
+This project is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). See the [LICENSE](LICENSE) file for the full license text.
+
+Under this license, if you modify this software or run it as a network service (SaaS), you must make your modified source code publicly available under the same terms.

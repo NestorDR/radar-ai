@@ -79,7 +79,7 @@ $$\text{Payoff Ratio} = \frac{\overline{\text{Win}}_{\%}}{|\overline{\text{Loss}
 ### 3.1 Scalar Helpers (`src/radar_core/domain/strategies/_kernel_helpers.py`)
 All screening math is centralized in inlined, pure scalar Numba functions:
 - `_finalize_screening_metrics`: Accepts dual-tracked aggregates `(signals, first_input_price, winnings, winning_trades, losses, losing_trades, winnings_percentage, losses_percentage)` and computes `(net_profit_, win_probability_, loss_probability_, average_win_percentage_, average_loss_percentage_, expected_percentage_)`.
-- `_is_profitable_candidate`: Ensures both `net_profit > 0.0` and `expected_percentage > 0.0`.
+- `_is_profitable_candidate`: Ensures `net_profit > 0.0`, `expected_percentage > 0.0`, and `win_probability >= win_probability_threshold`.
 - `_is_better_candidate`: Enforces hierarchical candidate ordering:
   1. Primary: `net_profit > best_net_profit`
   2. Secondary: `net_profit == best_net_profit and expected_percentage > best_expected_percentage`
@@ -94,16 +94,16 @@ In `_grid_search_2b_fused` and `_grid_search_rc_fused`:
 
 ## 4. Database & Persistence Layer
 
-### 4.1 Schema Migration (`database/migrations/2026-09-12_replace_expected_value_with_expected_percentage.sql`)
-The PostgreSQL table `public.ratios` was updated via `ALTER TABLE ... RENAME COLUMN`:
+### 4.1 Schema Migration (`../radar-data/`)
+Shared SQL schemas and migrations are owned by `../radar-data/`. The PostgreSQL table `public.ratios` was updated via `ALTER TABLE ... RENAME COLUMN`:
 ```sql
 ALTER TABLE public.ratios RENAME COLUMN expected_value TO expected_percentage;
 ALTER TABLE public.ratios RENAME COLUMN average_win TO average_win_percentage;
 ALTER TABLE public.ratios RENAME COLUMN average_loss TO average_loss_percentage;
 ```
 
-### 4.2 Metabase View (`database/02_radar_views.sql`)
-The canonical view `public.ratios_dashboard` exposes 4-decimal precision for percentage expectation metrics and adds `"Payoff Ratio"`:
+### 4.2 Dashboard View (`../radar-data/`)
+The canonical view `public.ratios_dashboard` (defined in `../radar-data/`) exposes 4-decimal precision for percentage expectation metrics and adds `"Payoff Ratio"`:
 ```sql
 ROUND(ratios_cte.expected_percentage::numeric, 4)     AS "Expected Value",
 ROUND(ratios_cte.average_win_percentage::numeric, 4)  AS "Average Gain",
@@ -134,22 +134,11 @@ This guarantees that unprofitable setups and strategies with low or sub-threshol
 
 ---
 
-## 5. Evaluation Framework (`evaluation/`)
-
-The multi-arm filtering evaluation framework evaluates candidate strategies using the percentage-based hierarchy:
-1. `ArmResult`: Stores `expected_percentage` alongside `net_profit` and `win_probability`.
-2. `CellResult`: Stores `delta_expected_percentage` between champion and baseline arms.
-3. `is_better_arm`: Evaluates superiority under `net_profit` (primary) $\to$ `expected_percentage` (secondary) $\to$ `win_probability` (tertiary).
-4. `report_generator`: Outputs formatted markdown tables with `Exp Return` columns and `Δ Expected Return` differential callouts.
-
----
-
-## 6. Verification and Regression Testing
+## 5. Verification and Regression Testing
 
 The implementation is verified via the automated test suite:
 - `tests/domain/strategies/test_kernel_helpers.py`: Unit tests for screening math and tie-breakers.
 - `tests/domain/strategies/test_base_strategy.py`: Vectorized trade evaluation and key ratios computation.
-- `tests/domain/strategies/test_rsi2b_fused_parity.py`: Bit-identical candidate extraction and metric parity between baseline and fused RSI-2B.
-- `tests/domain/strategies/test_rsirc_fused_parity.py`: Bit-identical candidate extraction and metric parity between baseline and fused RSI-RC.
-- `tests/evaluation/test_evaluator.py`: Multi-arm tournament ranking and reporting verification.
+- `tests/domain/strategies/parity/test_rsi2b_fused_parity.py`: Bit-identical candidate extraction and metric parity between baseline and fused RSI-2B.
+- `tests/domain/strategies/parity/test_rsirc_fused_parity.py`: Bit-identical candidate extraction and metric parity between baseline and fused RSI-RC.
 - `tests/infrastructure/crud/test_ratio_crud.py`: Database model and repository CRUD integration.

@@ -115,7 +115,7 @@ The implementation is verified by:
    - Asserts boundary safety at bar indices 0 and 1.
    - Asserts adaptive resolution (`dwell_bars = 2` on `DAILY`, `dwell_bars = 1` on `WEEKLY`).
    - Asserts JIT kernel validation raising `ValueError` for unsupported `dwell_bars` values.
-2. **Fused Parity Tests** (`tests/domain/strategies/test_rsi2b_fused_parity.py`):
+2. **Fused Parity Tests** (`tests/domain/strategies/parity/test_rsi2b_fused_parity.py`):
    - Asserts bit-for-bit parity of the fused JIT kernel against un-fused trade extraction on Daily and Weekly timeframes.
 3. **Dedicated RollerCoaster Tests** (`tests/domain/strategies/test_rsirc.py`):
    - Unit tests covering intermediate over-level lifecycle, stop-loss priority, and open trades.

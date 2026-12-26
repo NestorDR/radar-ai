@@ -91,11 +91,12 @@ The `_is_cache_eligible(symbol_to_ticker_map, now)` method is the sole gatekeepe
    - Evaluated as: `(now.weekday() < 5) and (now.time() >= trading_start) and (updated_at >= trading_start)`.
    - Once trading opens on a weekday (`09:30`), all pre-market corporate actions (splits, reverse splits, dividends) have taken effect. If the cache on disk was updated at or after `trading_start` today, the historical bars are settled and valid. **Both DEV and PROD** return `True` to refresh only today's single bar in memory.
    - Any cache generated pre-market (`updated_at < trading_start`) is rejected after `09:30` to force a complete download that captures the new adjustments.
-4. **Pre-Market & Weekend Execution**:
-   - **Development (`RADAR_ENV=dev`)**: Outside the active weekday session (weekends or pre-market), evaluates `0 <= metadata.age_in_minutes(now) <= dev_max_age_minutes` to avoid repeated external downloads during development.
-   - **Production (`RADAR_ENV!=dev`)**:
-     - **Pre-Market (Weekdays before 09:30)**: Returns `False`, forcing a complete download.
-     - **Weekends (Saturday & Sunday)**: Returns `True` if `metadata.session_date == str(now.date())`. On the first execution of each weekend day, the date mismatch between Friday and Saturday (or Saturday and Sunday) forces exactly one full historical download. Subsequent runs on the same weekend day reuse the cache snapshot.
+4. **Weekends (Saturday & Sunday — Both DEV and PROD)**:
+   - Evaluated before the `RADAR_ENV=dev` TTL check: `now.weekday() >= 5 and metadata.session_date == str(now.date())`.
+   - On the first execution of each weekend day, the date mismatch between Friday and Saturday (or Saturday and Sunday) forces exactly one full historical download. Subsequent runs on the same weekend day reuse the cache snapshot regardless of `RADAR_ENV`.
+5. **Pre-Market / Non-Active Weekday Fallback**:
+   - **Development (`RADAR_ENV=dev`)**: Evaluates `0 <= metadata.age_in_minutes(now) <= dev_max_age_minutes` to reuse a recent cache during weekday pre-market or across date boundaries.
+   - **Production (`RADAR_ENV!=dev`)**: Returns `False` during weekday pre-market (before `trading_start`), forcing a complete download.
 
 ### Current-Day Refresh (`_refresh_cache`)
  

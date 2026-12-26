@@ -137,7 +137,7 @@ In `docs/trading-view/standard_mogalef_bands.pine`:
 While logarithmic scale guarantees `MogalefLower > 0`, extreme volatility on leveraged instruments (e.g. 2x/3x ETFs) can expand the regression standard deviation corridor 25% to 47% away from the entry price. To prevent catastrophic single-trade drawdowns, `RsiStrategyABC.identify_where_to_stop_loss` applies **Timeframe-Differentiated Stop-Loss Clamping**:
 - Long: $\text{LongStopLoss} = \max(\text{MogalefLower}, \; \text{Close} \times (1.0 - \tau))$
 - Short: $\text{ShortStopLoss} = \min(\text{MogalefUpper}, \; \text{Close} \times (1.0 + \tau))$
-where $\tau = 0.12$ on Daily frames and $\tau = 0.18$ on Weekly frames. Tighter Mogalef corridors are strictly preserved. See [Timeframe-Differentiated Stop-Loss Clamping](file:///docs/timeframe_differentiated_stop_loss_clamping.md) for full details and empirical benchmarks.
+where $\tau = 0.12$ on Daily frames and $\tau = 0.18$ on Weekly frames. Tighter Mogalef corridors are strictly preserved. See [Timeframe-Differentiated Stop-Loss Clamping](timeframe_differentiated_stop_loss_clamping.md) for full details and empirical benchmarks.
 
 ---
 
