@@ -1,2 +1,1 @@
-def hello() -> str:
-    return "Hello from radar-data!"
+# src/radar_data/__init__.py

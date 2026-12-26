@@ -21,17 +21,13 @@ if /i not "%CURRENT_DIR%"=="%PROJECT_ROOT%" (
 :: Set the virtual environment for this test run
 set "VIRTUAL_ENV=.venv"
 
-:: Run pytest with cache clearing, temporary basetemp, and branch coverage reporting:
+:: Run pytest with cache clearing and a temporary basetemp (coverage options are inherited from pyproject.toml):
 :: %*: Forwards optional script arguments (target test file, -k filter, etc.).
 :: --locked: Require uv.lock to match pyproject.toml; do not update the lockfile.
 :: --active: Use the active virtual environment, set above as .venv.
 :: --cache-clear: Clear pytest internal cache prior to running tests.
 :: --basetemp: Route temporary fixture directories to the system TEMP folder.
-:: --cov=radar_data: Measure coverage for the radar_data package.
-:: --cov-branch: Measure branch coverage in addition to statement coverage.
-:: --cov-report=term-missing: Show missing lines in the terminal output.
-:: --cov-fail-under=85: Require overall test coverage of at least 85%.
-uv run --locked --active pytest %* --cache-clear --basetemp="%TEMP%\pytest_runner_radar_data" --cov=radar_data --cov-branch --cov-report=term-missing --cov-fail-under=85
+uv run --locked --active pytest %* --cache-clear --basetemp="%TEMP%\pytest_runner_radar_data"
 set "_EXIT_CODE=%ERRORLEVEL%"
 
 :: Post-test cleanup of project root artifacts

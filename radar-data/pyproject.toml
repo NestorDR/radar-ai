@@ -5,15 +5,69 @@ description = "Shared domain models and database contracts for radar-ai."
 readme = "README.md"
 authors = [{ name = "Nestor Dario Romero", email = "ndr1970@gmail.com" }]
 requires-python = ">=3.14, <3.15"
-dependencies = []
+dependencies = [
+    "psycopg[binary]>=3.3.11",
+    "pydantic>=2.14.4"
+]
 
 [build-system]
-requires = ["uv_build>=0.14.0,<0.15.0"]
+requires = ["uv_build>=0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
-    "ruff>=0.17.8",
+    "ruff>=0.17.8"
 ]
+
+[tool.ruff]
+line-length = 140
+target-version = "py314"
+
+[tool.ruff.lint]
+exclude = [
+    ".git",
+    "__pycache__",
+    ".venv",
+    "venv",
+    ".pytest_cache",
+    "build",
+    "dist",
+    "*.egg-info",
+    "docs",
+]
+# Linting rules:
+# B (flake8-bugbear): common Python bug patterns and design pitfalls.
+# E (pycodestyle) & F (pyflakes): core syntax, style, and undefined-name checks.
+# I (isort) is omitted because radar-data/AGENTS.md enforces a custom 3-group commented import layout.
+# N (pep8-naming): PEP 8 naming conventions.
+# R (refactoring) for refactoring suggestions.
+# S (flake8-bandit): security checks.
+# PLR (Pylint Refactor): structural complexity and conditional-flow simplifications.
+# RUF (Ruff-specific): modern Python hygiene.
+select = ["B", "E", "F", "N", "R", "S", "PLR", "RUF"]
+ignore = [
+    "B017", # Ignore assert blind exception: `Exception`
+    "E203", # Whitespace before ':' (common conflict with Black).
+    "E501", # Line length is enforced by `[tool.ruff].line-length`.
+    "PLR2004", # Magic value comparisons.
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = [
+    "S101", # Allow `assert` statements in tests.
+    "S311", # Allow non-cryptographic `random` in test fixtures.
+]
+
+[tool.pytest.ini_options]
+# --cov=radar_data: Measure line and branch coverage across the radar_data package.
+# --cov-branch: Measure branch coverage evaluating both True and False conditional branches.
+# --cov-report=term-missing: Print terminal summary table showing line numbers of unexecuted code.
+# --cov-fail-under=90: Require overall coverage of at least 90% on pytest runs.
+addopts = "--cov=radar_data --cov-branch --cov-report=term-missing --cov-fail-under=90"
+# Add root and src to pythonpath for imports
+pythonpath = [".", "src"]
+# Specify test directory and files
+testpaths = ["tests"]
+python_files = ["test_*.py"]

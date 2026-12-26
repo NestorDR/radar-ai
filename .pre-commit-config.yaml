@@ -52,13 +52,13 @@ repos:
   #   rev: v0.10.0.1
   #   hooks:
   #     - id: shellcheck
-  #       files: ^ops/.*\.sh$
+  #       files: ^radar-ops/.*\.sh$
 
   # Ops — Terraform (Hetzner DNS):
   # - repo: https://github.com/antonbabenko/pre-commit-terraform
   #   rev: v1.98.0
   #   hooks:
   #     - id: terraform_fmt
-  #       files: ^ops/terraform/
+  #       files: ^radar-ops/terraform/
   #     - id: terraform_validate
-  #       files: ^ops/terraform/
+  #       files: ^radar-ops/terraform/
