@@ -3,9 +3,6 @@
 
 :: UVX: In most cases, executing a tool with `uvx` is more appropriate than installing the tool (https://docs.astral.sh/uv/concepts/tools/#execution-vs-installation)
 
-:: Type checker and language server - ACTIVATE if you want the code to be stricter (good luck!)
-:: DEACTIVATED uvx ty check .
-
 :: Replace `uvx ruff` with `uv run --locked --group dev ruff` to use the Ruff version pinned in uv.lock.
 :: Suggested fixes without changing files
 uv run --locked --group dev ruff check . --diff

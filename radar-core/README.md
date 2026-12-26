@@ -45,7 +45,7 @@ The project uses [uv](https://docs.astral.sh/uv/) for dependency management:
 1. Create a virtual environment and install dependencies:
    - `uv venv`
    - `uv sync`
-   - For development tools (`ruff`, `ty`, and `pre-commit`), run: `uv sync --group dev --active`
+   - For development tools (`ruff` and `pre-commit`), run: `uv sync --group dev --active`
 2. **Windows + TA-Lib** (if needed):
    - `uv pip install https://github.com/cgohlke/talib-build/releases/download/v0.6.4/ta_lib-0.6.4-cp314-cp314-win_amd64.whl --no-cache-dir`
 
