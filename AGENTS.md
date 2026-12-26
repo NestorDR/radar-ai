@@ -19,7 +19,7 @@ When working from the monorepo root, read **only** the local `AGENTS.md` for the
 
 | Directory | Stack / Scope | Local Guidelines |
 | :--- | :--- | :--- |
-| `radar-data/` | Pydantic v2 models, SQL schemas, migrations | `radar-data/AGENTS.md` *(when added)* |
+| `radar-data/` | Pydantic v2 models, SQL schemas, migrations | `radar-data/AGENTS.md` |
 | `radar-core/` | Python batch engine (Polars, Numba, TA-Lib) | `radar-core/AGENTS.md` |
 | `radar-backend/` | FastAPI, RAG (`pgvector`), agents, evals | `radar-backend/AGENTS.md` *(when added)* |
 | `frontend/` | Vite, React 19, TypeScript, Tailwind, `pnpm` | `frontend/AGENTS.md` *(when added)* |

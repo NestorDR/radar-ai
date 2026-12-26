@@ -32,7 +32,7 @@ repos:
     rev: v0.12.12
     hooks:
       - id: ruff
-        files: ^(radar-core)/   # ^(radar-data|radar-core|radar-backend)/
+        files: ^(radar-data|radar-core)/   # ^(radar-data|radar-core|radar-backend)/
         args: ["--fix"]         # Automatically fix issues when possible
       # - id: ruff-format
       #  files: ^(radar-data|radar-core|radar-backend)/
