@@ -12,8 +12,7 @@ dependencies = [
     "numba>=0.62.1",
     "numpy>=2.3",
     "polars>=1.31",
-    "psycopg>=3.2",
-    "psycopg-binary>=3.2",
+    "psycopg[binary]>=3.3.11",
     "PyYAML>=6.0",
     "scikit-learn>=1.9.1",
     "scipy>=1.18.1",
@@ -35,7 +34,7 @@ dev = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.13.0"]
+requires = ["uv_build>=0.14.0"]
 build-backend = "uv_build"
 
 [tool.ruff]
@@ -62,12 +61,16 @@ exclude = [
 # N (naming) for naming conventions.
 # R (refactoring) for refactoring suggestions.
 # S (security) for security-related issues.
-select = ["E", "F", "B", "R", "S", "N"]
+# Pending to add PLR and RUF
+#  PLR (Pylint Refactor): structural complexity and conditional-flow simplifications.
+#  RUF (Ruff-specific): modern Python hygiene.
+select = ["B", "E", "F", "N", "R", "S"]
 ignore = [ # Ignored rules
-    "E501", # Ignored because line-length is handled by the 'line-length' setting.
-    "E203", # Whitespace before ':' (common conflict with Black).
-    "B008", # Ignore the use of functions as the default argument in function signatures (common in FastAPI).
-    "B017", # Ignore assert blind exception: `Exception`
+    "B017",    # Ignore assert blind exception: `Exception`
+    "E203",    # Whitespace before ':' (common conflict with Black).
+    "E501",    # Line length is enforced by `[tool.ruff].line-length`.
+    "PLR2004", # Magic value comparisons.
+
 ]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = [

@@ -177,12 +177,12 @@ def test_price_action_filter_initial_bar_fallback() -> None:
     long_mask_, short_mask_ = filter_.get_masks(df_, is_bear=False)
     assert long_mask_ is None
     assert len(short_mask_) == 1
-    assert not short_mask_[0]  # noqa: E712
+    assert not short_mask_[0]
 
     bear_long_, bear_short_ = filter_.get_masks(df_, is_bear=True)
     assert bear_short_ is None
     assert len(bear_long_) == 1
-    assert not bear_long_[0]  # noqa: E712
+    assert not bear_long_[0]
 
 
 def test_price_action_filter_empty_dataframe() -> None:

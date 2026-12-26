@@ -38,7 +38,7 @@ OUTPUT: Final[int] = 2
 
 # In HPC (High Performance Computing), it is the best practice to decouple compute-intensive logic (the kernel)
 # from orchestration logic (the class). `_find_trades_rc` acts as a pure function:
-# it accepts Numpy arrays and integers and returns NumPy arrays, without accessing or modifying the class state.
+# it accepts NumPy arrays and integers and returns NumPy arrays, without accessing or modifying the class state.
 # Keeping it at the module level reinforces this separation.
 @njit(cache=True)
 def _find_trades_rc(
@@ -64,7 +64,7 @@ def _find_trades_rc(
     :param future_bar_number: The number of a price bar that will be available in the future.
     :param is_input_eligible: Optional 1D boolean array indicating whether each bar is eligible to input.
 
-    :return: Tuple of numpy arrays with the input and output bar numbers for each trade.
+    :return: Tuple of NumPy arrays with the input and output bar numbers for each trade.
     """
     total_bars_ = len(rsi_values)
 
@@ -206,7 +206,7 @@ def _grid_search_rc_fused(
     :param win_probability_threshold: Minimum winning probability threshold for candidate screening.
     :param is_input_eligible: Optional 1D boolean array indicating whether each bar is eligible to input.
 
-    :return: 2D numpy array of shape (K, 3) with [in, over, out] parameters for surviving winning setups.
+    :return: 2D NumPy array of shape (K, 3) with [in, over, out] parameters for surviving winning setups.
     """
     total_bars_ = len(rsi_values)
     direction_ = 1.0 if is_long_position else -1.0
@@ -226,12 +226,12 @@ def _grid_search_rc_fused(
         if (is_long_position and max_rsi_ <= in_) or (not is_long_position and min_rsi_ >= in_):
             continue
 
-        # Initialize worst ratios
+        # Initialize the worst ratios
         best_net_profit_ = -np.inf
         best_expected_percentage_ = -np.inf
         best_over_ = -1
         best_out_ = -1
-        found_valid_life_cycle_ = False  # Flag to track if a valid Rollecaster lifecycle is found
+        found_valid_life_cycle_ = False  # Flag to track if a valid Rollercoaster lifecycle is found
 
         for over_ in range(from_over, to_over, step):
             # Skip if RSI never reaches the over level necessary for trigger
@@ -574,8 +574,8 @@ class RsiRollerCoaster(RsiStrategyABC):
                                 and ratios_.win_probability >= win_probability_threshold):
                             best_ratios_for_in_ = self.track_best_strategy(ratios_, best_ratios_for_in_)
 
-                if (best_ratios_for_in_.net_profit > 0.0 
-                        and best_ratios_for_in_.expected_percentage > 0.0 
+                if (best_ratios_for_in_.net_profit > 0.0
+                        and best_ratios_for_in_.expected_percentage > 0.0
                         and best_ratios_for_in_.win_probability >= win_probability_threshold):
                     # Save only positive ratios
                     positive_ratios_.append(best_ratios_for_in_)
@@ -590,7 +590,7 @@ class RsiRollerCoaster(RsiStrategyABC):
         del contexts_
 
         # Reset to the original columns, relevant to allow re-use of the same dataframe for other strategies
-        prices_df = prices_df.select(original_column_names_)  # noqa: F841 - unused variable
+        prices_df = prices_df.select(original_column_names_)
 
         # Finalize the process to identify profitable strategies and logs finalization
         self.finalize_identification(init_dt_, analysis_context_, verbosity_level)
@@ -680,7 +680,7 @@ class RsiRollerCoaster(RsiStrategyABC):
                 win_probability_threshold, eligible_mask_
             )
 
-            # Materialize complete Ratios objects only for surviving best candidates/combinations
+            # Materialize complete Ratios objects only for surviving the best candidates/combinations
             for i_ in range(len(best_candidates_)):
                 # Extract RSI level values from the best candidates
                 in_ = int(best_candidates_[i_, INPUT])

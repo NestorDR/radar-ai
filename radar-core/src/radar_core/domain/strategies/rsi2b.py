@@ -40,7 +40,7 @@ OUTPUT: Final[int] = 1
 
 # In HPC (High Performance Computing), it is the best practice to decouple compute-intensive logic (the kernel)
 # from orchestration logic (the class). `_find_trades_2b` acts as a pure function:
-# it accepts Numpy arrays and integers and returns NumPy arrays, without accessing or modifying the class state.
+# it accepts NumPy arrays and integers and returns NumPy arrays, without accessing or modifying the class state.
 # Keeping it at the module level reinforces this separation.
 @njit(cache=True)
 def _find_trades_2b(
@@ -65,7 +65,7 @@ def _find_trades_2b(
     :param dwell_bars: Minimum bars required below/above input level (1 for baseline t-1, 2 for t-2 persistence).
     :param is_input_eligible: Optional 1D boolean array indicating whether each bar is eligible to input.
 
-    :return: Tuple of numpy arrays with the input and output bar numbers for each trade.
+    :return: Tuple of NumPy arrays with the input and output bar numbers for each trade.
 
     :raises ValueError: If dwell_bars is not in (1, 2).
     """
@@ -98,9 +98,8 @@ def _find_trades_2b(
             prior_rsi_ = rsi_values[bar_number_ - 2]
             if not _crosses_input_persistent(prior_rsi_, previous_rsi_, rsi_, in_, in_, is_long_position):
                 continue
-        else:
-            if not _crosses_input(previous_rsi_, rsi_, in_, in_, is_long_position):
-                continue
+        elif not _crosses_input(previous_rsi_, rsi_, in_, in_, is_long_position):
+            continue
         if is_input_eligible is not None and not is_input_eligible[bar_number_]:
             continue
 
@@ -217,7 +216,7 @@ def _grid_search_2b_fused(
         if (is_long_position and max_rsi_ <= in_) or (not is_long_position and min_rsi_ >= in_):
             continue
 
-        # Initialize worst ratios
+        # Initialize the worst ratios
         best_net_profit_ = -np.inf
         best_expected_percentage_ = -np.inf
         best_out_ = -1
@@ -258,9 +257,8 @@ def _grid_search_2b_fused(
                     prior_rsi_ = rsi_values[bar_number_ - 2]
                     if not _crosses_input_persistent(prior_rsi_, previous_rsi_, rsi_, in_, in_, is_long_position):
                         continue
-                else:
-                    if not _crosses_input(previous_rsi_, rsi_, in_, in_, is_long_position):
-                        continue
+                elif not _crosses_input(previous_rsi_, rsi_, in_, in_, is_long_position):
+                    continue
                 if is_input_eligible is not None and not is_input_eligible[bar_number_]:
                     continue
 
@@ -549,14 +547,14 @@ class RsiTwoBands(RsiStrategyABC):
                 else:
                     best_is_1_level_strategy_ = False
 
-                if (best_ratios_for_in_.net_profit > 0.0 
-                        and best_ratios_for_in_.expected_percentage > 0.0 
+                if (best_ratios_for_in_.net_profit > 0.0
+                        and best_ratios_for_in_.expected_percentage > 0.0
                         and best_ratios_for_in_.win_probability >= win_probability_threshold
                         and not best_is_1_level_strategy_):
                     # Save only positive ratios
                     positive_ratios_.append(best_ratios_for_in_)
 
-                if (ratios_for_1_level_.net_profit > 0.0 
+                if (ratios_for_1_level_.net_profit > 0.0
                         and ratios_for_1_level_.expected_percentage > 0.0
                         and ratios_for_1_level_.win_probability >= win_probability_threshold):
                     # Save only positive ratios for a particular strategy of only 1 level (input-output) analysis
@@ -657,7 +655,7 @@ class RsiTwoBands(RsiStrategyABC):
                 is_long_position_, future_bar_number_, win_probability_threshold, dwell_bars_, eligible_mask_
             )
 
-            # Materialize complete Ratios objects only for surviving best candidates/combinations
+            # Materialize complete Ratios objects only for surviving the best candidates/combinations
             for i_ in range(len(best_candidates_)):
                 # Extract RSI level values from the best candidates
                 in_ = int(best_candidates_[i_, INPUT])
@@ -705,7 +703,7 @@ class RsiTwoBands(RsiStrategyABC):
         del contexts_
 
         # Reset to the original columns, relevant to allow re-use of the same dataframe for other strategies
-        prices_df = prices_df.select(original_column_names_)  # noqa: F841 - unused variable
+        prices_df = prices_df.select(original_column_names_)
 
         # Finalize the process to identify profitable strategies and logs finalization
         self.finalize_identification(init_dt_, analysis_context_, verbosity_level)

@@ -29,7 +29,12 @@ def RSI(prices_df: pl.DataFrame,  # noqa: N802
     #                   (practical and efficient way to ensure seamless integration)
     # - pl.Series()   : converts the list back to a Polars Series
     # - with_columns(): adds the RSI Series as a new column in the Polars DataFrame.
-    return prices_df.with_columns(pl.Series('Rsi',
-                                            talib.RSI(prices_df['Close'].to_numpy(),
-                                                      period)
-                                            ).fill_nan(value=None))
+    return prices_df.with_columns(
+        pl.Series(
+            'Rsi',
+            talib.RSI(
+                prices_df['Close'].to_numpy(),
+                period,
+            ),
+        ).fill_nan(value=None),
+    )

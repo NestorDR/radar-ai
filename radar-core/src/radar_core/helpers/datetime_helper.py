@@ -13,10 +13,12 @@ import polars as pl
 from radar_core.helpers.constants import DAILY, INTRADAY
 
 
-def propose_start_dt(timeframe: int = DAILY,
-                     long_term: bool = False,
-                     use_tuning_days: bool = True,
-                     randomize_from: bool = False) -> date:
+def propose_start_dt(
+    timeframe: int = DAILY,
+    long_term: bool = False,
+    use_tuning_days: bool = True,
+    randomize_from: bool = False,
+) -> date:
     """
     Sets a start date for the acquisition (reading, capture, etc.) of historical prices.
 
@@ -69,7 +71,6 @@ def propose_start_dt(timeframe: int = DAILY,
         import random
         random.seed()
 
-        # noqa: S311 – instructs the linter (Ruff/Bandit) to ignore insecure use of the random module
         if timeframe == INTRADAY:
             # Add to the date to be returned a window between 1 and 20 days prior, at random
             days_random_prefix_ = random.randint(1, 20)  # noqa: S311
@@ -84,8 +85,10 @@ def propose_start_dt(timeframe: int = DAILY,
     return date.today() - timedelta(days=days_window_ + days_tuning_range_ + days_random_prefix_)
 
 
-def to_weekly_timeframe(daily_df: pl.DataFrame,
-                        column_name: str = 'Date') -> pl.DataFrame:
+def to_weekly_timeframe(
+    daily_df: pl.DataFrame,
+    column_name: str = 'Date',
+) -> pl.DataFrame:
     """
     Group daily prices into weekly timeframes, using Polars.
 
@@ -113,7 +116,7 @@ def to_weekly_timeframe(daily_df: pl.DataFrame,
     # Calculate percentage change if 'PercentChange' exists
     if 'PercentChange' in daily_df.columns:
         lazy_weekly_df = lazy_weekly_df.with_columns(
-            (pl.col("Close").pct_change() * 100).alias("PercentChange")
+            (pl.col("Close").pct_change() * 100).alias("PercentChange"),
         )
 
     # Collect the result to a DataFrame and return
