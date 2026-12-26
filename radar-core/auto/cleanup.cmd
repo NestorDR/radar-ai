@@ -28,8 +28,9 @@ if /i not "%CURRENT_DIR%"=="%PROJECT_ROOT%" (
     goto end
 )
 
-:: Remove only explicitly allowlisted cache directories beneath radar-core/; skip .venv unless opted in
-python -c "import os,pathlib,shutil,stat,sys; root=pathlib.Path.cwd(); include_venv=sys.argv[1]=='1'; targets={'__pycache__','.pytest_cache','.ruff_cache','.mypy_cache','.pytest_tmp'}; onexc=lambda func,path,_exc: (os.chmod(path,stat.S_IWRITE),func(path)); venv=root/'.venv'; shutil.rmtree(venv,onexc=onexc) if include_venv and venv.is_dir() else None; exec('for current, directories, _ in os.walk(root):\n for name in directories[:]:\n  if name.casefold()==\'.venv\':\n   directories.remove(name)\n  elif name.casefold() in targets:\n   shutil.rmtree(pathlib.Path(current)/name,onexc=onexc)\n   directories.remove(name)')" "%INCLUDE_VENV%"
+:: Remove allowlisted cache directories under radar-core/; skip .venv unless opted in.
+:: Uses global python so radar-core\.venv\Scripts\python.exe is not locked during deletion.
+python -c "import os,pathlib,shutil,stat,sys; root=pathlib.Path.cwd(); inc=sys.argv[1]=='1'; targets={'__pycache__','.pytest_cache','.ruff_cache','.mypy_cache','.pytest_tmp'}; onexc=lambda f,p,_e:(os.chmod(p,stat.S_IWRITE),f(p)); venv=root/'.venv'; shutil.rmtree(venv,onexc=onexc) if inc and venv.is_dir() else None; [shutil.rmtree(pathlib.Path(c)/d,onexc=onexc) or ds.remove(d) for c,ds,_ in os.walk(root) for d in ds[:] if (d.casefold()=='.venv' and ds.remove(d)) or d.casefold() in targets]" "%INCLUDE_VENV%"
 if errorlevel 1 goto command_failed
 
 echo Project directory cache cleanup completed.

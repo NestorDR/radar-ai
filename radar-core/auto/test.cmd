@@ -32,7 +32,7 @@ set VIRTUAL_ENV=.venv
 :: --cov-branch: Measure branch coverage in addition to statement coverage.
 :: --cov-report=term-missing: Show missing lines in the terminal output.
 :: --cov-fail-under=85: Require overall test coverage of at least 85%.
-uv run --locked --active pytest %* --cache-clear --basetemp="%TEMP%\pytest_runner" --cov=radar_core --cov-branch --cov-report=term-missing
+uv run --locked --active pytest %* --cache-clear --basetemp="%TEMP%\pytest_runner_radar_core" --cov=radar_core --cov-branch --cov-report=term-missing
 set _EXIT_CODE=%ERRORLEVEL%
 
 :: Post-test cleanup of project root artifacts

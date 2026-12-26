@@ -39,13 +39,13 @@ uv lock --upgrade || goto command_failed
 :: --active   : target the active environment
 uv sync --active --group dev || goto command_failed
 
-:: Update TA-lib
+:: Reinstall TA-Lib wheel for Windows (excluded by platform marker in pyproject.toml).
 uv pip install --no-cache-dir https://github.com/cgohlke/talib-build/releases/download/v0.6.4/ta_lib-0.6.4-cp314-cp314-win_amd64.whl || goto command_failed
 
 :: Run python script freeze: to creates a list of all the installed packages in the virtual environment, along with their versions.
 :: Previously %VIRTUAL_ENV%\Scripts\pip3.exe freeze > %PROJECT_FOLDER%\requirements.txt
-@echo Freezing requirements for review purpose
-del /q requirements.lock.tmp
+echo Freezing requirements for review purpose
+del /q requirements.lock.tmp 2>nul
 uv pip freeze > requirements.lock.tmp
 if errorlevel 1 (
     del /q requirements.lock.tmp 2>nul
