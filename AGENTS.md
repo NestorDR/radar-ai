@@ -20,7 +20,7 @@ When working from the monorepo root, read **only** the local `AGENTS.md` for the
 | Directory | Stack / Scope | Local Guidelines |
 | :--- | :--- | :--- |
 | `radar-data/` | Pydantic v2 models, SQL schemas, migrations | `radar-data/AGENTS.md` *(when added)* |
-| `radar-core/` | Python batch engine (Polars, Numba, TA-Lib) | `radar-core/AGENTS.md` *(when added)* |
+| `radar-core/` | Python batch engine (Polars, Numba, TA-Lib) | `radar-core/AGENTS.md` |
 | `radar-backend/` | FastAPI, RAG (`pgvector`), agents, evals | `radar-backend/AGENTS.md` *(when added)* |
 | `frontend/` | Vite, React 19, TypeScript, Tailwind, `pnpm` | `frontend/AGENTS.md` *(when added)* |
 | `ops/` | Docker Compose, Caddy, systemd, Terraform | `ops/AGENTS.md` *(when added)* |
@@ -31,6 +31,7 @@ When working from the monorepo root, read **only** the local `AGENTS.md` for the
 - **Traceability**: Preserve established database identifiers and domain names end-to-end. Do not introduce unsolicited renames or parallel wrapper types.
 - **Single Source of Truth**: Once added, `radar-data/` owns shared domain models and SQL schemas. Consumers depend on it rather than duplicating definitions.
 - **Secrets**: Never commit `.env` files, API keys, Terraform state, or `.tfvars` files. Only `*.template` files are tracked.
+- **Lean `AGENTS.md` Navigation**: In root and subproject `AGENTS.md` files, map directories by responsibility and name individual files only for key entry points or non-obvious conventions. Do not enumerate file-by-file inventories (`docs/`, `tests/`, `models/`, `crud/`, etc.) that duplicate the filesystem, drift on edits, and inflate context tokens.
 
 ## 5. Harness & Developer Workflows
 - **Dependency Installation**: Never install, add, upgrade, or remove packages (`uv add`, `pip install`, `pnpm add`, etc.) without explicit user approval. State the package, version constraint (if any), reason, and exact command for the user to run.
