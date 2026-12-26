@@ -8,7 +8,7 @@ For details, see the [Strategy Implementation Overview](docs/strategy_implementa
 
 The analyzer downloads financial asset prices from Yahoo Finance, converts the external Pandas data to **Polars** DataFrames, and dispatches per-symbol worker processes. Each worker derives the weekly data and executes high-speed strategy evaluation using **NumPy arrays** and **Numba JIT-compiled kernels**.
 
-The project follows High Performance Practices, using concurrent symbol processing and CPU-optimized JIT kernels. Daily and weekly analyses for each symbol are evaluated sequentially within its worker. In the `radar-ai` monorepo, shared SQL schemas and domain models live in `../radar-data/`, and runtime deployment/scheduling live in `../ops/`.
+The project follows High Performance Practices, using concurrent symbol processing and CPU-optimized JIT kernels. Daily and weekly analyses for each symbol are evaluated sequentially within its worker. In the `radar-ai` monorepo, shared SQL schemas and domain models live in `../radar-data/`, and runtime deployment/scheduling live in `../radar-ops/`.
 
 ## Features
 - **Hybrid Data Architecture**:
@@ -181,10 +181,10 @@ docker build -t radar-core:dev-0.6.0 -f docker/Dockerfile .
 The core analyzer Compose target is provided in `docker/`, configured via `envs/.env.core`:
 - **Core Analyzer**: `docker compose -f docker/docker-compose.core.yml up -d --build` (helper: `auto\dc.cmd core`).
 
-Monorepo deployments, PostgreSQL/Redis services, and systemd timers are managed in `../ops/`.
+Monorepo deployments, PostgreSQL/Redis services, and systemd timers are managed in `../radar-ops/`.
 
 ## Automation Scripts
 The `auto/` directory contains Windows `.cmd` convenience helpers (`test.cmd`, `lint.cmd`, `update.cmd`, `cleanup.cmd`, `dc.cmd core`) to be run manually from `radar-core/`, plus `ci_test_install_talib.sh` for installing TA-Lib C headers in Linux CI environments.
 
 ## Project Status
-`radar-core` is the quantitative batch engine subproject of the `radar-ai` monorepo. Shared SQL schemas, migrations, and domain models are owned by `../radar-data/`, deployment and systemd scheduling live in `../ops/`, and monorepo CI runs from root `../.github/workflows/`.
+`radar-core` is the quantitative batch engine subproject of the `radar-ai` monorepo. Shared SQL schemas, migrations, and domain models are owned by `../radar-data/`, deployment and systemd scheduling live in `../radar-ops/`, and monorepo CI runs from root `../.github/workflows/`.

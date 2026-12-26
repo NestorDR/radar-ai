@@ -50,8 +50,8 @@ The system follows a three-tier performance model:
 ## 4. Subproject Workflows and Constraints
 - **Isolated Subproject Commands**: Run `uv`, `pytest`, and `ruff` commands scoped to `radar-core/` via `rtk` (e.g., `rtk uv run pytest`, `rtk uv run ruff check .`), preserving its independent `pyproject.toml`, `uv.lock`, and `.venv`.
 - **OpenSpec**: Use the centralized `../openspec/` at the monorepo root with the `core-*` domain prefix.
-- **CI/CD & Packaging**: Linux unit tests in CI require TA-Lib C headers (installed via `auto/ci_test_install_talib.sh`). Container builds use `docker/Dockerfile` and `.dockerignore`. Monorepo CI belongs in root `../.github/workflows/` and VPS deployment/scheduling in `../ops/`; do not edit the legacy `radar-core/.github/workflows/ci-cd-pipeline.yml` unless explicitly instructed.
-- **Forbidden Local Commands**: Never execute `.cmd` or `.ps1` scripts inside `radar-core/auto/` (reserved for manual developer execution). Follow root `../AGENTS.md` §5 for any dependency changes.
+- **CI/CD & Packaging**: Linux unit tests in CI require TA-Lib C headers (installed via `auto/ci_test_install_talib.sh`). Container builds use `docker/Dockerfile` and `.dockerignore`. Monorepo CI belongs in root `../.github/workflows/` and VPS deployment/scheduling in `../radar-ops/`; do not edit the legacy `radar-core/.github/workflows/ci-cd-pipeline.yml` unless explicitly instructed.
+- **Dependency Approval**: Follow root `../AGENTS.md` §5 before adding dependencies.
 
 ## 5. Key Locations & Entry Points
 - `src/radar_core/__main__.py`, `analyzer.py`, `database.py`: CLI entry point, worker/strategy orchestration, and `psycopg3` connection scopes.
