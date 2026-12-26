@@ -23,7 +23,7 @@ When working from the monorepo root, read **only** the local `AGENTS.md` for the
 | `radar-core/` | Python batch engine (Polars, Numba, TA-Lib) | `radar-core/AGENTS.md` |
 | `radar-backend/` | FastAPI, RAG (`pgvector`), agents, evals | `radar-backend/AGENTS.md` *(when added)* |
 | `frontend/` | Vite, React 19, TypeScript, Tailwind, `pnpm` | `frontend/AGENTS.md` *(when added)* |
-| `ops/` | Docker Compose, Caddy, systemd, Terraform | `ops/AGENTS.md` *(when added)* |
+| `radar-ops/` | Docker Compose, Caddy, systemd, Terraform | `radar-ops/AGENTS.md` *(when added)* |
 
 ## 4. Cross-Cutting Repository Rules
 - **Language**: Use English for all code, comments, docstrings, commits, specs, and documentation.
@@ -32,6 +32,7 @@ When working from the monorepo root, read **only** the local `AGENTS.md` for the
 - **Single Source of Truth**: Once added, `radar-data/` owns shared domain models and SQL schemas. Consumers depend on it rather than duplicating definitions.
 - **Secrets**: Never commit `.env` files, API keys, Terraform state, or `.tfvars` files. Only `*.template` files are tracked.
 - **Lean `AGENTS.md` Navigation**: In root and subproject `AGENTS.md` files, map directories by responsibility and name individual files only for key entry points or non-obvious conventions. Do not enumerate file-by-file inventories (`docs/`, `tests/`, `models/`, `crud/`, etc.) that duplicate the filesystem, drift on edits, and inflate context tokens.
+- **Lean, Immutable Tests**: Keep tests small, readable, and focused on real behavior. Never write cosmetic text-matching tests, trivial env/getter tests, verbose custom fake classes, redundant assertions, or hardcoded inventory lists that break when new files are added.
 
 ## 5. Harness & Developer Workflows
 - **Dependency Installation**: Never install, add, upgrade, or remove packages (`uv add`, `pip install`, `pnpm add`, etc.) without explicit user approval. State the package, version constraint (if any), reason, and exact command for the user to run.
@@ -55,6 +56,8 @@ When working from the monorepo root, read **only** the local `AGENTS.md` for the
 - **Problem Solving**: Proceed incrementally and systematically. Lead with the most pragmatic option; outline alternatives only when meaningful trade-offs exist.
 - **Security & Integrity**: Ask for explicit confirmation before executing destructive or data-loss-risking commands.
 - **Ambiguity**: Request clarification before acting if requirements are ambiguous or contradictory.
+- **One Decision at a Time**: Ask at most one scoped question or decision per turn; never bundle multiple independent architectural questions at once.
+- **Step Gating**: Do not advance to the next micro-step or phase until the user explicitly confirms.
 
 ### Clean Language (Anti-Trope Rules)
 - No conversational prefaces ("Here is the thing," "Sure, I can help with that").
