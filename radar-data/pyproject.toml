@@ -1,0 +1,19 @@
+[project]
+name = "radar-data"
+version = "0.1.0"
+description = "Shared domain models and database contracts for radar-ai."
+readme = "README.md"
+authors = [{ name = "Nestor Dario Romero", email = "ndr1970@gmail.com" }]
+requires-python = ">=3.14, <3.15"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+]
