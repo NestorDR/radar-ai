@@ -26,13 +26,14 @@ When working from the monorepo root, read **only** the local `AGENTS.md` for the
 | `radar-ops/` | Docker Compose, Caddy, systemd, Terraform | `radar-ops/AGENTS.md` *(when added)* |
 
 ## 4. Cross-Cutting Repository Rules
-- **Language**: Use English for all code, comments, docstrings, commits, specs, and documentation.
+- **Language**: Use plain, direct English for all code, comments, docstrings, test names, commits, specs, and documentation. Avoid unnecessary jargon (e.g., "hydration", "attribute-bearing", "mutated in place") in favor of plain verbs ("load", "populate", "update", "append").
+- **Resulting-State Documentation**: In generated documentation (`README.md`, `docs/`, docstrings, comments, and permanent specs), describe the resulting behavior and contracts directly without backward-compatibility or historical migration notes unless explicitly requested.
 - **Line Endings**: Follow `.gitattributes` (LF for source/config/shell/SQL/Terraform; CRLF for `.bat`/`.cmd`/`.ps1`).
 - **Traceability**: Preserve established database identifiers and domain names end-to-end. Do not introduce unsolicited renames or parallel wrapper types.
 - **Single Source of Truth**: Once added, `radar-data/` owns shared domain models and SQL schemas. Consumers depend on it rather than duplicating definitions.
 - **Secrets**: Never commit `.env` files, API keys, Terraform state, or `.tfvars` files. Only `*.template` files are tracked.
 - **Lean `AGENTS.md` Navigation**: In root and subproject `AGENTS.md` files, map directories by responsibility and name individual files only for key entry points or non-obvious conventions. Do not enumerate file-by-file inventories (`docs/`, `tests/`, `models/`, `crud/`, etc.) that duplicate the filesystem, drift on edits, and inflate context tokens.
-- **Lean, Immutable Tests**: Keep tests small, readable, and focused on real behavior. Never write cosmetic text-matching tests, trivial env/getter tests, verbose custom fake classes, redundant assertions, or hardcoded inventory lists that break when new files are added.
+- **Lean, Immutable Tests**: Keep tests small, flat, readable, and focused on real behavior. Never write cosmetic text-matching tests, trivial env/getter/constant tests, verbose custom fake classes, redundant or clever packed assertions, or hardcoded file/table/column counts and inventory lists (prefer derivation invariants).
 
 ## 5. Harness & Developer Workflows
 - **Dependency Installation**: Never install, add, upgrade, or remove packages (`uv add`, `pip install`, `pnpm add`, etc.) without explicit user approval. State the package, version constraint (if any), reason, and exact command for the user to run.
