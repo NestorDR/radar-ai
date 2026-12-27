@@ -50,7 +50,7 @@ SELECT ratios_cte.id                                         AS "Ratio ID",
        CASE ratios_cte.is_long_position
            WHEN TRUE THEN 'Buy'
            ELSE 'Sell'
-           END                                               AS "Recommendation",
+           END                                               AS "Evaluate",
        CASE ratios_cte.timeframe
            WHEN 1 THEN 'Intra'
            WHEN 2 THEN 'Day'

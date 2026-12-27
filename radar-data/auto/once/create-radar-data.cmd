@@ -63,6 +63,7 @@ uv run --directory %PROJECT_NAME% --locked python -c "import radar_data"
 set "_EXIT_CODE=%ERRORLEVEL%"
 if not "%_EXIT_CODE%"=="0" goto end
 
+:: Run linter.
 uv run --directory %PROJECT_NAME% --locked ruff check
 set "_EXIT_CODE=%ERRORLEVEL%"
 if not "%_EXIT_CODE%"=="0" goto end
