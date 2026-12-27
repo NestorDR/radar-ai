@@ -36,13 +36,13 @@ COMMENT ON COLUMN public.securities.sector IS 'GICS sector for equities, or prov
 COMMENT ON COLUMN public.securities.industry IS 'Industry classification for equities; NULL for non-equity asset classes';
 COMMENT ON COLUMN public.securities.country IS 'Country of domicile for equities, or primary country/market for indexes; NULL when not applicable';
 
-INSERT INTO public.securities (id, symbol, description, is_bear, is_shortable, is_crypto, is_near_continuous, store_locally, quote_type, exchange, currency, country) OVERRIDING SYSTEM VALUE
-VALUES (1, 'SPX', 'S&P 500 Index', false, false, false, false, false, 'INDEX', 'SNP', 'USD', 'United States'),
-       (2, 'NDQ', 'NASDAQ 100 Index', false, false, false, false, false, 'INDEX', 'NIM', 'USD', 'United States'),
-       (3, 'GOLD', 'Gold USD', false, true, false, true, false, 'FUTURE', 'CMX', 'USD', NULL),
-       (4, 'SILVER', 'Silver USD', false, true, false, true, false, 'FUTURE', 'CMX', 'USD', NULL),
-       (5, 'USOIL', 'Crude Oil USD', false, true, false, true, false, 'FUTURE', 'NYM', 'USD', NULL),
-       (6, 'NGAS', 'Natural Gas USD', false, true, false, true, false, 'FUTURE', 'NYM', 'USD', NULL)
+INSERT INTO public.securities (id, symbol, description, is_bear, is_shortable, is_crypto, is_near_continuous, store_locally, quote_type, exchange, currency, sector, country) OVERRIDING SYSTEM VALUE
+VALUES (1, 'SPX', 'S&P 500 Index', false, false, false, false, false, 'INDEX', 'SNP', 'USD', 'Large Blend', 'United States'),
+       (2, 'NDQ', 'NASDAQ 100 Index', false, false, false, false, false, 'INDEX', 'NIM', 'USD', 'Technology', 'United States'),
+       (3, 'GOLD', 'Gold USD', false, true, false, true, false, 'FUTURE', 'CMX', 'USD', 'Commodities', NULL),
+       (4, 'SILVER', 'Silver USD', false, true, false, true, false, 'FUTURE', 'CMX', 'USD', 'Commodities',  NULL),
+       (5, 'USOIL', 'Crude Oil USD', false, true, false, true, false, 'FUTURE', 'NYM', 'USD', 'Energy', NULL),
+       (6, 'NGAS', 'Natural Gas USD', false, true, false, true, false, 'FUTURE', 'NYM', 'USD', 'Energy', NULL)
 ON CONFLICT DO NOTHING;
 
 SELECT setval('public.securities_id_seq', GREATEST(COALESCE(MAX(id), 0) + 1, 20), false)
