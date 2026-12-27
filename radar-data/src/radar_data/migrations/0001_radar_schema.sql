@@ -12,7 +12,13 @@ CREATE TABLE IF NOT EXISTS public.securities
     is_shortable       boolean DEFAULT false  NOT NULL,
     is_crypto          boolean DEFAULT false  NOT NULL,
     is_near_continuous boolean DEFAULT false  NOT NULL,
-    store_locally      boolean DEFAULT false  NOT NULL
+    store_locally      boolean DEFAULT false  NOT NULL,
+    quote_type         character varying(20),
+    exchange           character varying(20),
+    currency           character varying(10),
+    sector             character varying(80),
+    industry           character varying(80),
+    country            character varying(50)
 );
 COMMENT ON TABLE public.securities IS 'Marketable financial instruments';
 COMMENT ON COLUMN public.securities.id IS 'Internal unique identifier';
@@ -23,14 +29,20 @@ COMMENT ON COLUMN public.securities.is_shortable IS 'Flag indicating whether sho
 COMMENT ON COLUMN public.securities.is_crypto IS 'Flag indicating whether the instrument is related to a cryptocurrency';
 COMMENT ON COLUMN public.securities.is_near_continuous IS 'Flag indicating assets operating near-continuously (24x5 or 24x7 like Commodities, Futures or Bitcoin)';
 COMMENT ON COLUMN public.securities.store_locally IS 'Flag indicating whether prices obtained from the cloud should be saved in the database';
+COMMENT ON COLUMN public.securities.quote_type IS 'Yahoo Finance quote type (e.g., EQUITY, ETF, INDEX, FUTURE, CRYPTOCURRENCY, MUTUALFUND)';
+COMMENT ON COLUMN public.securities.exchange IS 'Primary exchange code reported by the quote provider (e.g., NMS, NYQ, PCX, SNP, NIM, CMX, NYM, CCC)';
+COMMENT ON COLUMN public.securities.currency IS 'Trading currency code (e.g., USD, EUR)';
+COMMENT ON COLUMN public.securities.sector IS 'GICS sector for equities, or provider category (e.g., Morningstar category) for ETFs and mutual funds';
+COMMENT ON COLUMN public.securities.industry IS 'Industry classification for equities; NULL for non-equity asset classes';
+COMMENT ON COLUMN public.securities.country IS 'Country of domicile for equities; NULL for non-equity asset classes';
 
-INSERT INTO public.securities (id, symbol, description, is_bear, is_shortable, is_crypto, is_near_continuous, store_locally) OVERRIDING SYSTEM VALUE
-VALUES (1, 'SPX', 'S&P 500 Index', false, false, false, false, false),
-       (2, 'NDQ', 'NASDAQ 100 Index', false, false, false, false, false),
-       (3, 'GOLD', 'Gold USD', false, true, false, true, false),
-       (4, 'SILVER', 'Silver USD', false, true, false, true, false),
-       (5, 'USOIL', 'Crude Oil USD', false, true, false, true, false),
-       (6, 'NGAS', 'Natural Gas USD', false, true, false, true, false)
+INSERT INTO public.securities (id, symbol, description, is_bear, is_shortable, is_crypto, is_near_continuous, store_locally, quote_type, exchange, currency) OVERRIDING SYSTEM VALUE
+VALUES (1, 'SPX', 'S&P 500 Index', false, false, false, false, false, 'INDEX', 'SNP', 'USD'),
+       (2, 'NDQ', 'NASDAQ 100 Index', false, false, false, false, false, 'INDEX', 'NIM', 'USD'),
+       (3, 'GOLD', 'Gold USD', false, true, false, true, false, 'FUTURE', 'CMX', 'USD'),
+       (4, 'SILVER', 'Silver USD', false, true, false, true, false, 'FUTURE', 'CMX', 'USD'),
+       (5, 'USOIL', 'Crude Oil USD', false, true, false, true, false, 'FUTURE', 'NYM', 'USD'),
+       (6, 'NGAS', 'Natural Gas USD', false, true, false, true, false, 'FUTURE', 'NYM', 'USD')
 ON CONFLICT DO NOTHING;
 
 SELECT setval('public.securities_id_seq', GREATEST(COALESCE(MAX(id), 0) + 1, 20), false)
