@@ -63,12 +63,12 @@ exclude = [
 # I (isort) for import sorting.
 # B (bugbear) for detecting potential bugs.
 # N (naming) for naming conventions.
-# R (refactoring) for refactoring suggestions.
+# RET (flake8-return) for return statement simplifications.
 # S (security) for security-related issues.
 # Pending to add PLR and RUF
 #  PLR (Pylint Refactor): structural complexity and conditional-flow simplifications.
 #  RUF (Ruff-specific): modern Python hygiene.
-select = ["B", "E", "F", "N", "R", "S"]
+select = ["B", "E", "F", "N", "RET", "S"]
 ignore = [ # Ignored rules
     "B017",    # Ignore assert blind exception: `Exception`
     "E203",    # Whitespace before ':' (common conflict with Black).

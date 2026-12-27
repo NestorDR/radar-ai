@@ -42,11 +42,11 @@ exclude = [
 # E (pycodestyle) & F (pyflakes): core syntax, style, and undefined-name checks.
 # I (isort) is omitted because radar-data/AGENTS.md enforces a custom 3-group commented import layout.
 # N (pep8-naming): PEP 8 naming conventions.
-# R (refactoring) for refactoring suggestions.
+# RET (flake8-return) for return statement simplifications.
 # S (flake8-bandit): security checks.
 # PLR (Pylint Refactor): structural complexity and conditional-flow simplifications.
 # RUF (Ruff-specific): modern Python hygiene.
-select = ["B", "E", "F", "N", "R", "S", "PLR", "RUF"]
+select = ["B", "E", "F", "N", "RET", "S", "PLR", "RUF"]
 ignore = [
     "B017", # Ignore assert blind exception: `Exception`
     "E203", # Whitespace before ':' (common conflict with Black).
@@ -64,8 +64,7 @@ ignore = [
 # --cov=radar_data: Measure line and branch coverage across the radar_data package.
 # --cov-branch: Measure branch coverage evaluating both True and False conditional branches.
 # --cov-report=term-missing: Print terminal summary table showing line numbers of unexecuted code.
-# --cov-fail-under=90: Require overall coverage of at least 90% on pytest runs.
-addopts = "--cov=radar_data --cov-branch --cov-report=term-missing --cov-fail-under=90"
+addopts = "--cov=radar_data --cov-branch --cov-report=term-missing"
 # Add root and src to pythonpath for imports
 pythonpath = [".", "src"]
 # Specify test directory and files

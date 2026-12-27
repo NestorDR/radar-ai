@@ -21,13 +21,21 @@ if /i not "%CURRENT_DIR%"=="%PROJECT_ROOT%" (
 :: Set the virtual environment for this test run
 set "VIRTUAL_ENV=.venv"
 
+:: Enforce the 90% coverage gate only on full runs (no target file or filter arguments).
+if "%~1"=="" (
+    set "COVERAGE_GATE=--cov-fail-under=90"
+) else (
+    set "COVERAGE_GATE="
+)
+
 :: Run pytest with cache clearing and a temporary basetemp (coverage options are inherited from pyproject.toml):
 :: %*: Forwards optional script arguments (target test file, -k filter, etc.).
+:: %COVERAGE_GATE%: Enforces --cov-fail-under=90 on full suite runs only.
 :: --locked: Require uv.lock to match pyproject.toml; do not update the lockfile.
 :: --active: Use the active virtual environment, set above as .venv.
 :: --cache-clear: Clear pytest internal cache prior to running tests.
 :: --basetemp: Route temporary fixture directories to the system TEMP folder.
-uv run --locked --active pytest %* --cache-clear --basetemp="%TEMP%\pytest_runner_radar_data"
+uv run --locked --active pytest %* %COVERAGE_GATE% --cache-clear --basetemp="%TEMP%\pytest_runner_radar_data"
 set "_EXIT_CODE=%ERRORLEVEL%"
 
 :: Post-test cleanup of project root artifacts
