@@ -14,7 +14,7 @@ rules:
     - Include an out-of-scope / non-goals section.
   tasks:
     - Every change that touches code MUST end with a "Post-refactor review" group, placed after implementation, tests, and docs, and before final verification.
-    - That group MUST contain a KISS/YAGNI/DRY review task, recording overengineered snippets and why they were simplified or kept in tasks.md.
+    - 'That group MUST contain a two-step KISS/YAGNI/DRY review: (1) before concluding, identify flagrant overengineering, redundant code, or dead code in the generated/modified diff and remove or simplify it; (2) after simplifying, list any remaining overengineering, redundant code, or dead code directly in tasks.md (or confirm none remain) explaining why it is overengineered or unsuitable.'
     - When the change adds or modifies structured logging, that group MUST contain a log-event audit task checking <entity>_<action>_<phase> naming and recording the final table.
     - That group MUST contain a doc-sync audit task running `rtk git grep` across root `README.md`, affected subproject `README.md`, and `docs/` for changed symbols, routes, schemas, and log events, updating every stale reference.
     - That group MUST contain a readability-comments task, running after the other review tasks, reviewing generated/modified code and adding concise "why" comments on non-obvious logic for a junior reader.
