@@ -19,14 +19,22 @@ import yfinance as yf
 from radar_core.helpers.log_helper import verbose
 # infrastructure: allows access to the own DB and/or integration with external prices providers
 from radar_core.infrastructure.crud import SecurityCrud
-# models: result of Object-Relational Mapping
-from radar_core.models import Securities
+# models: shared domain models
+from radar_data.models import Securities
 
 # --- Integration constants.py ---
 YAHOO_ID: Final[int] = 1
 NOT_FOUND: Final[str] = 'Not found'
 
 logger_ = getLogger(__name__)
+
+
+def _optional_text(value: object) -> str | None:
+    # Normalize provider metadata: empty, whitespace-only, or non-string values become None.
+    if not isinstance(value, str):
+        return None
+    cleaned_ = value.strip()
+    return cleaned_ or None
 
 
 class SecurityRepository:
@@ -83,7 +91,14 @@ class SecurityRepository:
 
             # Approximate security classification flags
             company_lower_ = company_name_.lower()
-            quote_type_ = (ticker_info_.get('quoteType') or '').upper()
+            raw_quote_type_ = _optional_text(ticker_info_.get('quoteType'))
+            quote_type_ = raw_quote_type_.upper() if raw_quote_type_ else None
+            exchange_ = _optional_text(ticker_info_.get('exchange'))
+            currency_ = _optional_text(ticker_info_.get('currency'))
+            # Equities report GICS 'sector'; ETFs and mutual funds report provider 'category'.
+            sector_ = _optional_text(ticker_info_.get('sector')) or _optional_text(ticker_info_.get('category'))
+            industry_ = _optional_text(ticker_info_.get('industry'))
+            country_ = _optional_text(ticker_info_.get('country'))
             is_bear_ = any(keyword in company_lower_ for keyword in ['bear', 'inverse', 'short'])
             is_crypto_ = quote_type_ == 'CRYPTOCURRENCY' or 'bitcoin' in company_lower_ or symbol.endswith('-USD')
             is_near_continuous_ = is_crypto_ or quote_type_ == 'FUTURE'
@@ -95,7 +110,14 @@ class SecurityRepository:
                 is_bear=is_bear_,
                 is_shortable=False,
                 is_crypto=is_crypto_,
-                is_near_continuous=is_near_continuous_)
+                is_near_continuous=is_near_continuous_,
+                quote_type=quote_type_,
+                exchange=exchange_,
+                currency=currency_,
+                sector=sector_,
+                industry=industry_,
+                country=country_,
+            )
             SecurityCrud.add_security(new_security_)
 
             message_ = f'Added new security: {symbol} to the DB.'

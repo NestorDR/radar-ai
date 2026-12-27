@@ -506,7 +506,7 @@ if __name__ == '__main__':
     begin_logging(logger_, script_name_, INFO)
 
     # Set symbols for a specific test
-    symbols_ = ['BTC-USD', 'SPY', 'NFLX']
+    symbols_ = ['SPY']
 
     try:
         #  Analyze strategies over historical prices

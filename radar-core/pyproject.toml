@@ -14,6 +14,7 @@ dependencies = [
     "polars>=1.31",
     "psycopg[binary]>=3.3.11",
     "PyYAML>=6.0",
+    "radar-data",
     "scikit-learn>=1.9.1",
     "scipy>=1.18.1",
     "setuptools>=80.9",
@@ -36,6 +37,9 @@ dev = [
 [build-system]
 requires = ["uv_build>=0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.sources]
+radar-data = { path = "../radar-data", editable = true }
 
 [tool.ruff]
 line-length = 140

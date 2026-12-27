@@ -12,7 +12,7 @@ import pytest
 # --- App modules ---
 from radar_core.domain.strategies.rsi2b import RsiTwoBands, _find_trades_2b, _get_out_range, _grid_search_2b_fused
 from radar_core.helpers.constants import DAILY, INTRADAY, WEEKLY
-from radar_core.models import Ratios
+from radar_data.models import Ratios
 
 
 def test_find_trades_2b_dwell_flicker_rejection() -> None:

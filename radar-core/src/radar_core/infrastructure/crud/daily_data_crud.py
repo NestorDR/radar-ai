@@ -3,8 +3,8 @@
 # --- App modules ---
 # infrastructure: allows access to the own DB and/or integration with external prices providers
 from radar_core.infrastructure.crud import BaseCrud
-# models: result of Object-Relational Mapping
-from radar_core.models import DailyData
+# models: shared domain models
+from radar_data.models import DailyData
 
 
 class DailyDataCrud(BaseCrud):

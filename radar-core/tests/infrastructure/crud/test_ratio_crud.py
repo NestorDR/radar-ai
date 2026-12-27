@@ -10,7 +10,7 @@ import pytest
 # --- App modules ---
 # infrastructure: allows access to the own DB and/or integration with external prices providers
 from radar_core.infrastructure.crud import RatioCrud
-from radar_core.models import Ratios
+from radar_data.models import Ratios
 from tests.constants import NDQ, SPY
 
 

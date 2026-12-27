@@ -11,7 +11,7 @@ import polars as pl
 # --- App modules ---
 from radar_core.domain.strategies.rsirc import RsiRollerCoaster, _find_trades_rc, _get_out_range
 from radar_core.helpers.constants import DAILY
-from radar_core.models import Ratios
+from radar_data.models import Ratios
 
 
 def test_find_trades_rc_complete_lifecycle() -> None:

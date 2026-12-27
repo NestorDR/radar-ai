@@ -32,8 +32,8 @@ from radar_core.helpers.log_helper import verbose
 # infrastructure: provides access to persisted data.
 from radar_core.infrastructure.ratio_repository import RatioRepository
 from radar_core.infrastructure.crud import StrategyCrud
-# models: result of Object-Relational Mapping
-from radar_core.models import Ratios
+# models: shared domain models
+from radar_data.models import Ratios
 # settings: provides process-local settings singleton
 from radar_core.settings import get_settings
 

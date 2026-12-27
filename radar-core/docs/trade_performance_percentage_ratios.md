@@ -113,8 +113,8 @@ ROUND(ABS(ratios_cte.average_win_percentage / NULLIF(ratios_cte.average_loss_per
 ```
 Existing column aliases `"Expected Value"`, `"Average Gain"`, and `"Average Loss"` are preserved so Metabase cards and dashboards continue working without query rewrites, requiring only a field suffix configuration change from `($)` to `(%)`.
 
-### 4.3 Data Model (`src/radar_core/models/ratios.py`)
-The `Ratios` dataclass defines:
+### 4.3 Data Model (`../radar-data/src/radar_data/models/ratios.py`)
+The `Ratios` model defines:
 ```python
 expected_percentage: float = 0.0
 win_probability: float = 0.0
@@ -122,7 +122,7 @@ loss_probability: float = 0.0
 average_win_percentage: float = 0.0
 average_loss_percentage: float = 0.0
 ```
-Because `RATIOS_PAYLOAD_COLUMNS` is dynamically derived from `fields(Ratios)`, `RatioCrud` automatically generates parameterized SQL targeting the renamed database columns without manual schema synchronization.
+Because `RATIOS_PAYLOAD_COLUMNS` is dynamically derived from `Ratios.model_fields`, `RatioCrud` automatically generates parameterized SQL targeting the renamed database columns without manual schema synchronization.
 
 ### 4.4 Strategy Persistence Gate
 Candidate strategy setups evaluated by the domain strategies (`MovingAverage`, `RsiTwoBands`, `RsiRollerCoaster`) are persisted to PostgreSQL only when satisfying three conjoined criteria:

@@ -14,8 +14,8 @@ from psycopg.sql import Composed, Identifier, SQL
 from radar_core.database import connection_scope, read_connection_scope
 # infrastructure: allows access to the own DB and/or integration with external prices providers
 from radar_core.infrastructure.crud import BaseCrud
-# models: result of Object-Relational Mapping
-from radar_core.models import SECURITIES_COLUMNS, SECURITIES_PAYLOAD_COLUMNS, Securities, Synonyms
+# models: shared domain models
+from radar_data.models import SECURITIES_COLUMNS, SECURITIES_PAYLOAD_COLUMNS, Securities, Synonyms
 
 # Module-level table identifier constants
 _SECURITIES_TABLE = Identifier(Securities.__tablename__)

@@ -14,8 +14,8 @@ from psycopg.sql import Composed, Identifier, SQL
 from radar_core.database import read_connection_scope
 # infrastructure: allows access to the own DB and/or integration with external prices providers
 from radar_core.infrastructure.crud import BaseCrud
-# models: result of Object-Relational Mapping
-from radar_core.models import Strategies
+# models: shared domain models
+from radar_data.models import Strategies
 
 # Module-level table identifier constant
 _STRATEGIES_TABLE = Identifier(Strategies.__tablename__)

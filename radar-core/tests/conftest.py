@@ -19,7 +19,7 @@ from radar_core.domain.technical import RSI
 from radar_core.helpers.constants import RSI_2B, RSI_RC, RSI_SMA, SMA
 from radar_core.infrastructure.price_provider import PriceProvider
 from radar_core.infrastructure.security_repository import SecurityRepository
-from radar_core.models import Ratios, Strategies
+from radar_data.models import Ratios, Strategies
 from radar_core.settings import Settings, get_settings
 from tests.constants import BTC_USD, SPY, STRATEGY_NAME_RSI_2B, STRATEGY_NAME_RSI_RC, STRATEGY_NAME_RSI_SMA, STRATEGY_NAME_SMA
 
@@ -305,7 +305,7 @@ def create_sample_ratio(
     :param net_profit: Net profit ratio value.
     :param expected_percentage: Expectation ratio value.
     :param last_output_date: Date of the last output trade bar.
-    :return: Populated Ratios dataclass instance.
+    :return: Populated Ratios model instance.
     """
     return Ratios(
         symbol=symbol,
@@ -341,9 +341,9 @@ def create_sample_ratio(
 @pytest.fixture
 def sample_ratio() -> Ratios:
     """
-    Function-scoped fixture providing a default populated Ratios dataclass instance.
+    Function-scoped fixture providing a default populated Ratios model instance.
 
-    :return: Populated Ratios dataclass instance.
+    :return: Populated Ratios model instance.
     """
     return create_sample_ratio()
 

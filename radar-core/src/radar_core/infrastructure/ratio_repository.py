@@ -5,8 +5,8 @@
 from radar_core.database import get_psycopg_connection
 # infrastructure: allows access to the own DB and/or integration with external prices providers
 from radar_core.infrastructure.crud import RatioCrud
-# models: result of Object-Relational Mapping
-from radar_core.models import Ratios
+# models: shared domain models
+from radar_data.models import Ratios
 
 
 class RatioRepository:

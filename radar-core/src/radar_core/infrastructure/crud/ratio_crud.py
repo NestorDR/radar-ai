@@ -17,8 +17,8 @@ from psycopg.sql import Composed, Identifier, SQL
 from radar_core.database import connection_scope
 # infrastructure: allows access to the own DB and/or integration with external prices providers
 from radar_core.infrastructure.crud import BaseCrud
-# models: result of Object-Relational Mapping
-from radar_core.models import RATIOS_CONFLICT_COLUMNS, RATIOS_PAYLOAD_COLUMNS, Ratios
+# models: shared domain models
+from radar_data.models import RATIOS_CONFLICT_COLUMNS, RATIOS_PAYLOAD_COLUMNS, Ratios
 
 # Module-level table identifier constant
 _RATIOS_TABLE = Identifier(Ratios.__tablename__)
