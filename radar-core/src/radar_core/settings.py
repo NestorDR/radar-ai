@@ -120,9 +120,9 @@ class Settings:
         """
         message_verbosity_level_ = DEBUG
         if self.app_environment == 'dev':
-            env_path_ = self._load_env_file()
-            if env_path_:
-                message_ = f'Found and loaded environment vars file {env_path_}'
+            env_file_ = self._load_env_file()
+            if env_file_:
+                message_ = f'Found and loaded environment vars file {env_file_}'
             else:
                 # Carry on without a .env file; the verbosity level comes from the real environment or default.
                 message_ = 'No environment variables file found, continuing without it.'
@@ -137,16 +137,16 @@ class Settings:
 
         return verbosity_level_
 
-    def _load_env_file(self) -> str | None:
+    def _load_env_file(self) -> Path | None:
         """
         Finds the .env file in the module folder or up to 2 parent directories and loads its variables.
 
         :return: Path of the loaded .env file, or None when no file is found.
         """
-        env_path_ = dotenvy_py.find_upwards(str(self._module_folder / '.env'), 2)
-        if env_path_:
-            dotenvy_py.from_filename(env_path_)
-        return env_path_
+        env_file_ = dotenvy_py.find_upwards(str(self._module_folder / '.env'), 2)
+        if env_file_:
+            dotenvy_py.from_filename(env_file_)
+        return env_file_
 
     @staticmethod
     def _get_log_level() -> int:

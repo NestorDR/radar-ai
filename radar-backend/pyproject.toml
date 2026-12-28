@@ -1,0 +1,98 @@
+[project]
+name = "radar-backend"
+version = "0.1.0"
+description = "FastAPI backend for radar-ai."
+readme = "README.md"
+authors = [{ name = "Nestor Dario Romero", email = "ndr1970@gmail.com" }]
+requires-python = ">=3.14, <3.15"
+dependencies = [
+    "fastapi>=0.169.1",
+    "psycopg[binary,pool]>=3.3.11",
+    "pydantic-settings>=2.16.4",
+    "python-dotenv>=1.2.5",
+    "radar-data",
+    "structlog>=26.1.0",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+radar-data = { path = "../radar-data", editable = true }
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-env>=1.11.2",
+    "ruff>=0.17.8",
+]
+
+[project.scripts]
+radar-backend = "radar_backend.__main__:main"
+
+[tool.fastapi]
+entrypoint = "radar_backend.server:create_app"
+reload = true
+
+[tool.ruff]
+line-length = 140
+target-version = "py314"
+
+[tool.ruff.lint]
+exclude = [
+    ".git",
+    "__pycache__",
+    ".venv",
+    "venv",
+    ".pytest_cache",
+    "build",
+    "dist",
+    "*.egg-info",
+    "docs",
+]
+
+# Linting rules:
+# - B (flake8-bugbear): common Python bug patterns and design pitfalls.
+# - E (pycodestyle) & F (pyflakes): core syntax, style, and undefined-name checks (flake8 baseline).
+# - I (isort): for import sorting, but it is omitted because AGENTS.md enforces a custom 3-group commented import layout.
+# - N (pep8-naming): PEP 8 naming conventions.
+# - S (flake8-bandit): security checks.
+# - ASYNC (flake8-async): detects blocking I/O, sleep, or subprocess calls inside `async def`.
+# - PLR (Pylint Refactor): structural complexity and conditional-flow simplifications.
+# - RUF (Ruff-specific): modern Python hygiene (unused `# noqa`, unreferenced `create_task`, etc.).
+select = ["B", "E", "F", "N", "S", "ASYNC", "PLR", "RUF"]
+ignore = [
+    "E501",    # Line length is enforced by `[tool.ruff].line-length`.
+    "E203",    # Whitespace before ':' (Black/Ruff formatter compatibility).
+    "B008",    # Function calls in default arguments (standard FastAPI `Depends(...)` / `Form(...)`).
+    "B017",    # Blind `pytest.raises(Exception)` assertions.
+    "PLR0913", # Too many arguments (common in FastAPI route handlers with DI and typed constructors).
+    "PLR0917", # Too many positional arguments (redundant with FastAPI/service signatures).
+    "PLR2004", # Magic value comparisons (noisy on HTTP status codes, thresholds, and test assertions).
+    "RUF001",  # Ambiguous Unicode in strings (legitimate em-dashes `—` and math symbols `×`).
+    "RUF002",  # Ambiguous Unicode in docstrings (same as RUF001).
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = [
+    "S101", # Allow `assert` statements in tests.
+    "S311", # Allow non-cryptographic `random` in test fixtures.
+]
+
+[tool.pytest.ini_options]
+# --cov=radar_backend: Measure line and branch coverage across the radar_backend package.
+# --cov-branch: Measure branch coverage evaluating both True and False conditional branches.
+# --cov-report=term-missing: Print terminal summary table showing line numbers of unexecuted code.
+addopts = "--cov=radar_backend --cov-branch --cov-report=term-missing"
+# Add root and src to pythonpath for imports
+pythonpath = [".", "src"]
+# Specify test directory and files
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
+[tool.pytest_env]
+APP_ENV = "test"
