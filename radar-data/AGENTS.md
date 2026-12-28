@@ -22,7 +22,7 @@ Local guidelines for `radar-data/`. This subproject inherits all monorepo-wide r
 - **Self-Descriptive Names**: Prefer clear, self-descriptive names; avoid unnecessary acronyms and abbreviations.
 - **Models & Database**: Domain models are Pydantic v2 models (`pydantic>=2.14.4`) under `src/radar_data/models/`. Database helpers use `psycopg3` (`psycopg[binary]`) parameterized queries and `psycopg.sql` (`SQL`, `Identifier`) for dynamic composition.
 - **Package and Build System**: Dependencies and build backend are managed via `pyproject.toml` using `uv_build` (`requires = ["uv_build>=0.14.0,<0.15.0"]`).
-- **Test Docstrings**: Use `GIVEN-WHEN-THEN` docstrings (inherits Lean, Immutable Tests from root `../AGENTS.md` §4).
+- **Test Docstrings**: Use docstring style GIVEN-WHEN-THEN on consecutive lines (not on a single line). Inherits Lean, Immutable Tests from root `../AGENTS.md` §4.
 - **Exception Testing**: Assert exceptions with `pytest.raises(..., match=r'...')` targeting concise, distinctive keywords rather than brittle full-string error messages.
 - **Test Signatures and Type Hints**: Test functions must include explicit type hints for all parameters (except `self`) and return types (`-> None`).
 
