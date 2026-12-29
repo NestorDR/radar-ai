@@ -22,7 +22,7 @@ When working from the monorepo root, read **only** the local `AGENTS.md` for the
 | `radar-data/` | Pydantic v2 models, SQL schemas, migrations | `radar-data/AGENTS.md` |
 | `radar-core/` | Python batch engine (Polars, Numba, TA-Lib) | `radar-core/AGENTS.md` |
 | `radar-backend/` | FastAPI, RAG (`pgvector`), agents, evals | `radar-backend/AGENTS.md` *(when added)* |
-| `frontend/` | Vite, React 19, TypeScript, Tailwind, `pnpm` | `frontend/AGENTS.md` *(when added)* |
+| `radar-frontend/` | Vite, React 19, TypeScript, Tailwind, `pnpm` | `radar-frontend/AGENTS.md` *(when added)* |
 | `radar-ops/` | Docker Compose, Caddy, systemd, Terraform | `radar-ops/AGENTS.md` *(when added)* |
 
 ## 4. Cross-Cutting Repository Rules
