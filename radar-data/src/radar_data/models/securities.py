@@ -4,6 +4,7 @@
 from typing import ClassVar, Final, get_origin
 
 # --- Third Party Libraries ---
+from psycopg import sql
 from pydantic import Field
 
 # --- App modules ---
@@ -40,8 +41,13 @@ SECURITIES_COLUMNS: Final[tuple[str, ...]] = tuple(
     if get_origin(field_.annotation) is not list
 )
 
+SECURITIES_COLUMNS_SQL: Final[sql.Composed] = sql.SQL(', ').join(
+    sql.Identifier(col_) for col_ in SECURITIES_COLUMNS
+)
+
 SECURITIES_PAYLOAD_COLUMNS: Final[tuple[str, ...]] = tuple(
     col_
     for col_ in SECURITIES_COLUMNS
     if col_ != 'id'
 )
+

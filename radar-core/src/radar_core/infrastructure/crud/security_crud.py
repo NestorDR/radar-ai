@@ -15,7 +15,7 @@ from radar_core.database import connection_scope, read_connection_scope
 # infrastructure: allows access to the own DB and/or integration with external prices providers
 from radar_core.infrastructure.crud import BaseCrud
 # models: shared domain models
-from radar_data.models import SECURITIES_COLUMNS, SECURITIES_PAYLOAD_COLUMNS, Securities, Synonyms
+from radar_data.models import SECURITIES_COLUMNS, SECURITIES_COLUMNS_SQL, SECURITIES_PAYLOAD_COLUMNS, Securities, Synonyms
 
 # Module-level table identifier constants
 _SECURITIES_TABLE = Identifier(Securities.__tablename__)
@@ -23,8 +23,7 @@ _SYNONYMS_TABLE = Identifier(Synonyms.__tablename__)
 
 # SQL statements
 _GET_SECURITY_BY_SYMBOL_SQL: Final[Composed] = (
-    SQL("SELECT ") +
-    SQL(', ').join(map(Identifier, SECURITIES_COLUMNS)) +
+    SQL("SELECT ") + SECURITIES_COLUMNS_SQL +
     SQL(" FROM ") + _SECURITIES_TABLE + SQL(" WHERE symbol = %s")
 )
 

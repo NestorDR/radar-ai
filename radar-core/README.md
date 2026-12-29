@@ -162,12 +162,7 @@ Note: Actual output will vary based on a symbol list, dates, and verbosity. Outp
 Project settings are managed by the `Settings` class, implemented as a process-local lazy singleton accessed via `get_settings()` (or `Settings()`). You can configure the application via `src/radar_core/settings.yml` for financial strategies and **Environment Variables** for infrastructure-oriented settings. The singleton reads and parses both sources once during initial construction, providing a centralized snapshot (`Settings.db_conn_kwargs`, log configuration, strategy filters, and symbol lists) across all modules. The `evaluable_strategies` list accepts `sma`, `rsi_sma`, `rsi_rc`, and `rsi_2b`. The optional `rsi_input_filter` setting configures trade entry confirmation filtering for RSI band strategies (`'price_action'`, `'atr_volatility'`, `'sma_trend'`, or `'none'` / omitted for unfiltered baseline execution). `win_probability_threshold` (default `0.5`), `stop_loss_cap_daily` (default `0.12`), and `stop_loss_cap_weekly` (default `0.18`) fall back to their defaults only when omitted; explicit `null` or invalid values raise `ValueError` (use `0.0` to disable stop-loss clamping; see [Stop-Loss Clamping Guide](docs/timeframe_differentiated_stop_loss_clamping.md)). Shortable eligibility and bear asset classification are resolved from the database.
 
 ### Environment Variables
-See [envs/.env.core.template](envs/.env.core.template) for the full list of variables, defaults, and comments across five groups:
-- **App & YAML**: `RADAR_ENV` (`dev` searches `.env` up to 2 parent directories), `RADAR_SETTING_FILE`, `RADAR_CLEAN_UNLISTED`.
-- **Logging**: `RADAR_LOG_LEVEL`, `RADAR_ENABLE_FILE_LOGGING`, `RADAR_LOG_FOLDER`.
-- **Concurrency**: `RADAR_MAX_WORKERS` (clamped to `>= 1`).
-- **Local Price Cache**: `RADAR_PRICE_CACHE_*` (directory, enable/ignore/write flags, market timezone/open time, and dev TTL).
-- **PostgreSQL**: `POSTGRES_*` (`HOST`, `PORT`, `DB`, `USER`, `PASSWORD`, `SSL_MODE`, `OPTIONS`).
+Copy [envs/.env.core.template](envs/.env.core.template) to `envs/.env.core` (gitignored) and see `.env.core.template` for all supported environment variables, defaults, and comments.
 
 ## Docker
 Containerization is available for the application environment. The multi-stage image builds the TA-Lib C library inside the container, eliminating host setup requirements. Running is envisaged through `docker compose`.

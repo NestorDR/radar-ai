@@ -87,6 +87,7 @@ ignore = [ # Ignored rules
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+# -m 'not integration': Run all tests except those marked with the 'integration' marker.
 addopts = "-m 'not integration'"
 # Specify test directory and files
 testpaths = ["tests"]

@@ -303,10 +303,10 @@ rsi_input_filter: 'price_action'
 Strategy outputs are persisted transactionally via `RatioRepository`:
 - For each evaluated input level $in$, strategies track the best setup (`best_ratios_for_in_`).
 - If `net_profit > 0`, `expected_percentage > 0`, and `win_probability >= win_probability_threshold` (set via `settings.yml`, default `0.5`), the record is added to `positive_ratios_` and batch-upserted to the PostgreSQL `ratios` table.
-- The `public.ratios_dashboard` database view computes BI fields, including:
-  - `"Gain Prob"`: Strategy win rate ($WinTrades / Signals$).
-  - `"Profit vs Change"`: Alpha over asset buy-and-hold:
-    $$\text{Profit vs Change} = \frac{\text{Net Profit} - \text{Net Change}}{|\text{Net Change}|}$$
+- The `public.ratios_dashboard` database view computes dashboard fields, including:
+  - `gain_prob`: Strategy win rate ($WinTrades / Signals$).
+  - `profit_vs_change`: Alpha over asset buy-and-hold:
+    $$\text{profit\_vs\_change} = \frac{\text{net\_profit} - \text{net\_change}}{|\text{net\_change}|}$$
 
 ---
 

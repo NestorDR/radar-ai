@@ -64,7 +64,8 @@ ignore = [
 # --cov=radar_data: Measure line and branch coverage across the radar_data package.
 # --cov-branch: Measure branch coverage evaluating both True and False conditional branches.
 # --cov-report=term-missing: Print terminal summary table showing line numbers of unexecuted code.
-addopts = "--cov=radar_data --cov-branch --cov-report=term-missing"
+# --cov-fail-under=90: Fail the test run when combined line and branch coverage drops below 90%.
+addopts = "--cov=radar_data --cov-branch --cov-report=term-missing --cov-fail-under=90"
 # Add root and src to pythonpath for imports
 pythonpath = [".", "src"]
 # Specify test directory and files

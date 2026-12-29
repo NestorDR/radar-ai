@@ -4,10 +4,19 @@
 from unittest.mock import AsyncMock, MagicMock, patch
 
 # --- Third Party Libraries ---
+from psycopg import sql
+from psycopg_pool import AsyncConnectionPool
 import pytest
+from radar_data.models import RatioItem, Securities
 
 # --- App modules ---
-from radar_backend.foundation.database import DEFAULT_POOL_TIMEOUT_SECONDS, close_pool, open_pool
+from radar_backend.foundation.database import (
+    DEFAULT_POOL_TIMEOUT_SECONDS,
+    close_pool,
+    get_db_pool,
+    open_pool,
+    qualified_identifier,
+)
 from radar_backend.settings import Settings
 
 
@@ -78,3 +87,37 @@ async def test_close_pool_handles_none_and_active_pool() -> None:
     pool_mock_.close = AsyncMock(return_value=None)
     await close_pool(pool_mock_)
     pool_mock_.close.assert_awaited_once()
+
+
+def test_get_db_pool_returns_pool_or_raises_when_uninitialized() -> None:
+    """
+    GIVEN a FastAPI Request with app.state.db_pool initialized or None
+    WHEN get_db_pool is called
+    THEN the active pool is returned when present and ConnectionError is raised when uninitialized.
+    """
+    request_mock_ = MagicMock()
+
+    request_mock_.app.state.db_pool = None
+    with pytest.raises(ConnectionError, match=r'not configured'):
+        get_db_pool(request_mock_)
+
+    pool_mock_ = MagicMock(spec=AsyncConnectionPool)
+
+    request_mock_.app.state.db_pool = pool_mock_
+    assert get_db_pool(request_mock_) is pool_mock_
+
+
+def test_qualified_identifier_resolves_table_view_and_missing_source() -> None:
+    """
+    GIVEN model classes with __tablename__, __viewname__, or neither
+    WHEN qualified_identifier is called
+    THEN it returns the schema-qualified sql.Identifier or raises AttributeError.
+    """
+    assert qualified_identifier(Securities) == sql.Identifier('public', Securities.__tablename__)
+    assert qualified_identifier(RatioItem, schema='analytics') == sql.Identifier('analytics', RatioItem.__viewname__)
+
+    class _NoSource:
+        pass
+
+    with pytest.raises(AttributeError, match=r'__tablename__'):
+        qualified_identifier(_NoSource)

@@ -26,7 +26,8 @@ uv sync --group dev
 Run from `radar-backend/`:
 
 - Start server: `uv run radar-backend` (or `uv run fastapi dev`)
-- Run tests: `uv run pytest`
+- Run offline unit tests: `uv run pytest` (uses `-m 'not integration'` by default)
+- Run all tests including PostgreSQL integration: `uv run pytest -m "integration or not integration"`
 - Lint: `uv run ruff check .`
 
 ## Architecture
@@ -37,7 +38,11 @@ flowchart TD
     ReqID --> CORS["CORS"]
     CORS --> App["FastAPI (create_app)"]
     App --> Health["GET /health"]
+    App --> Ratios["GET /api/v1/ratios/*"]
+    App --> Securities["GET /api/v1/securities/{symbol}"]
     Health --> Pool["AsyncConnectionPool"]
+    Ratios --> Pool
+    Securities --> Pool
     Pool --> DB[("PostgreSQL")]
 ```
 
@@ -45,23 +50,16 @@ When `POSTGRES_PASSWORD` is unset, startup skips opening the pool so offline tes
 
 ## Configuration
 
-Copy [src/radar_backend/.env.template](src/radar_backend/.env.template) to `src/radar_backend/.env.dev` (gitignored) and configure:
-
-- **App & Logging**: `APP_ENV`, `LOG_LEVEL`, `JSON_LOGGING`, `ENABLE_FILE_LOGGING`
-- **Server**: `SERVER_HOST`, `SERVER_PORT`
-- **PostgreSQL**: `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`
+Copy [src/radar_backend/.env.template](src/radar_backend/.env.template) to `src/radar_backend/.env.dev` (gitignored) and see `.env.template` for all supported environment variables and defaults.
 
 ## Current Endpoints
 
-| Method | Path | Behavior |
-| :--- | :--- | :--- |
-| `GET` | `/` | Service status and version message (`200`). |
-| `GET` | `/health` | Executes `SELECT 1` (`200` healthy, `503` unconfigured/unavailable). |
+| Method & Path | Behavior |
+| :--- | :--- |
+| `GET /` | Service status and version message (`200`). |
+| `GET /health` | Executes `SELECT 1` (`200` healthy, `503` unconfigured/unavailable). |
+| `GET /api/v1/ratios/*`, `GET /api/v1/securities/{symbol}` | Quantitative ratios listings, filter options, and security detail drawer (see [docs/ratios-api.md](docs/ratios-api.md)). |
 
 ## Automation Scripts
 
 Windows helpers in `auto/`: `test.cmd`, `lint.cmd`, `update.cmd`, `cleanup.cmd`.
-
-## Project Status
-
-`backend-bootstrap` is complete and verified with offline unit tests. Schemas/models live in `../radar-data/`, deployment in `../radar-ops/`, and specs in `../openspec/`.

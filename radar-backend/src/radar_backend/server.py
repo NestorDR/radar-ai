@@ -17,6 +17,7 @@ import structlog
 
 # --- App modules ---
 from radar_backend.api import health_router
+from radar_backend.api.market import ratios_router, securities_router
 from radar_backend.foundation.database import close_pool, open_pool
 from radar_backend.logging import configure_logging
 from radar_backend.settings import Settings, get_settings
@@ -84,6 +85,8 @@ class Server:
 
     def _register_routers(self, app: FastAPI) -> None:
         app.include_router(health_router.router)
+        app.include_router(ratios_router.router)
+        app.include_router(securities_router.router)
 
         @app.get('/', tags=['Root'])
         async def read_root() -> dict[str, str]:

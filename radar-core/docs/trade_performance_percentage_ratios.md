@@ -103,15 +103,14 @@ ALTER TABLE public.ratios RENAME COLUMN average_loss TO average_loss_percentage;
 ```
 
 ### 4.2 Dashboard View (`../radar-data/`)
-The canonical view `public.ratios_dashboard` (defined in `../radar-data/`) exposes 4-decimal precision for percentage expectation metrics and adds `"Payoff Ratio"`:
+The canonical view `public.ratios_dashboard` (defined in `../radar-data/`) exposes 4-decimal precision for percentage expectation metrics in `snake_case` (`expected_pct`, `average_gain`, `average_loss`) and adds `payoff_ratio`:
 ```sql
-ROUND(ratios_cte.expected_percentage::numeric, 4)     AS "Expected Value",
-ROUND(ratios_cte.average_win_percentage::numeric, 4)  AS "Average Gain",
-ROUND(ratios_cte.average_loss_percentage::numeric, 4) AS "Average Loss",
+ROUND(ratios_cte.expected_percentage::numeric, 4)     AS expected_pct,
+ROUND(ratios_cte.average_win_percentage::numeric, 4)  AS average_gain,
+ROUND(ratios_cte.average_loss_percentage::numeric, 4) AS average_loss,
 ROUND(ABS(ratios_cte.average_win_percentage / NULLIF(ratios_cte.average_loss_percentage, 0))::numeric, 2)
-                                                      AS "Payoff Ratio",
+                                                      AS payoff_ratio,
 ```
-Existing column aliases `"Expected Value"`, `"Average Gain"`, and `"Average Loss"` are preserved so Metabase cards and dashboards continue working without query rewrites, requiring only a field suffix configuration change from `($)` to `(%)`.
 
 ### 4.3 Data Model (`../radar-data/src/radar_data/models/ratios.py`)
 The `Ratios` model defines:
