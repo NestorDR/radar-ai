@@ -11,7 +11,7 @@ Evolution of the Radar platform ([`radar-core`](https://github.com/NestorDR/rada
 - **`radar-data/`**: Shared Pydantic v2 contracts and consolidated SQL schemas/migrations (`public` and `radar_ai`).
 - **`radar-core/`**: Quantitative batch engine (Polars, Numba, TA-Lib) computing daily/weekly market ratios.
 - **`radar-backend/`**: FastAPI service for ratios REST API, hybrid RAG search (`pgvector` + FTS/RRF), agents, HITL checkpoints, guardrails, SSE chat, and LLM evaluation.
-- **`radar-frontend/`** *(planned)*: Mobile-first web client (Vite, React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Table) replacing Metabase.
+- **`radar-frontend/`**: Mobile-first web client (Vite, React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Table) replacing Metabase.
 - **`radar-ops/`**: Docker Compose (`dev`/`prod`), Caddy, systemd timers, Hetzner DNS Terraform, and operational scripts.
 - **`knowledge/`** *(planned)*: Curated static RAG corpus for domain indicators, strategies, and ETP risks.
 
@@ -25,6 +25,7 @@ radar-ai/
 ├── radar-backend/          # FastAPI service (ratios REST API, health check, future RAG and agents)
 ├── radar-core/             # Quantitative batch engine (Polars, Numba, TA-Lib)
 ├── radar-data/             # Shared Pydantic v2 contracts and consolidated SQL schemas/migrations
+├── radar-frontend/         # Web application (Vite, React 19, TypeScript, Tailwind CSS, shadcn/ui)
 ├── radar-ops/              # Docker Compose (dev/prod), Caddy, systemd timers, Hetzner DNS Terraform, and operational scripts
 ├── .editorconfig           # Editor formatting defaults across IDEs
 ├── .gitattributes          # Cross-platform line endings (Windows dev / Linux deploy)
