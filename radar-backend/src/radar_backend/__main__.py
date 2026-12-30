@@ -26,16 +26,16 @@ def main() -> None:
 
     log.info(
         'uvicorn_server_start_started',
-        server_host=settings_.server_host,
-        server_port=settings_.server_port,
+        radar_backend_host=settings_.radar_backend_host,
+        radar_backend_port=settings_.radar_backend_port,
         app_env=settings_.app_env.value,
     )
 
     uvicorn.run(
         app='radar_backend.server:create_app',
         factory=True,
-        host=settings_.server_host,
-        port=settings_.server_port,
+        host=settings_.radar_backend_host,
+        port=settings_.radar_backend_port,
         loop=loop_setting_,
         log_level=settings_.log_level.lower(),
         reload=reload_enabled_,

@@ -45,8 +45,8 @@ class Settings(BaseSettings):
     enable_file_logging: bool = False
 
     # Server settings
-    server_host: str = 'localhost'
-    server_port: int = Field(default=8000, gt=0, le=65535)
+    radar_backend_host: str = 'localhost'
+    radar_backend_port: int = Field(default=8000, gt=0, le=65535)
 
     # PostgreSQL settings
     postgres_host: str = 'localhost'

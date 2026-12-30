@@ -41,8 +41,8 @@ def test_main_invokes_uvicorn_run(
     uvicorn_run_mock_.assert_called_once_with(
         app='radar_backend.server:create_app',
         factory=True,
-        host=settings_.server_host,
-        port=settings_.server_port,
+        host=settings_.radar_backend_host,
+        port=settings_.radar_backend_port,
         loop=expected_loop,
         log_level=settings_.log_level.lower(),
         reload=expected_reload,
