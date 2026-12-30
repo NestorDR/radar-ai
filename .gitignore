@@ -21,8 +21,9 @@ settings.*.yml
 .env
 .env.*
 !.env.*.template
+!.env.template
 
-# Logs 
+# Logs
 logs/
 *.log
 npm-debug.log*
