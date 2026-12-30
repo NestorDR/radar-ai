@@ -16,6 +16,7 @@ settings.*.yml
 *.tar
 *.zip
 *.7z
+requirements.lock
 
 # Environment & Secrets
 .env
