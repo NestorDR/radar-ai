@@ -24,6 +24,22 @@ router = APIRouter(
 )
 
 
+@router.get('/best-by-date')
+async def get_best_by_date(
+    params: Annotated[RatiosQueryParams, Query()],
+    reader: Annotated[PostgresRatiosReader, Depends(get_ratios_reader)],
+) -> PaginatedRatiosResponse:
+    """
+    Return paginated open and closed strategy ratios deduplicated per ``(symbol, input_date)``.
+
+    :param params: Pagination, sorting, base threshold, and optional filter parameters.
+    :param reader: Injected :class:`PostgresRatiosReader` instance.
+
+    :return: Paginated ratios response envelope.
+    """
+    return await reader.fetch_ratios(RatioMode.BEST_BY_DATE, params)
+
+
 @router.get('/best-entries')
 async def get_best_entries(
     params: Annotated[RatiosQueryParams, Query()],
@@ -54,22 +70,6 @@ async def get_best_exits(
     :return: Paginated ratios response envelope.
     """
     return await reader.fetch_ratios(RatioMode.BEST_EXITS, params)
-
-
-@router.get('/best-by-date')
-async def get_best_by_date(
-    params: Annotated[RatiosQueryParams, Query()],
-    reader: Annotated[PostgresRatiosReader, Depends(get_ratios_reader)],
-) -> PaginatedRatiosResponse:
-    """
-    Return paginated open and closed strategy ratios deduplicated per ``(symbol, input_date)``.
-
-    :param params: Pagination, sorting, base threshold, and optional filter parameters.
-    :param reader: Injected :class:`PostgresRatiosReader` instance.
-
-    :return: Paginated ratios response envelope.
-    """
-    return await reader.fetch_ratios(RatioMode.BEST_BY_DATE, params)
 
 
 @router.get('/all')

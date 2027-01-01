@@ -74,15 +74,22 @@ async function fetchJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   }
 }
 
-export async function fetchRatios(
+export function fetchRatiosByUrl(
+  url: string,
+  signal?: AbortSignal,
+): Promise<PaginatedRatiosResponse> {
+  return fetchJson<PaginatedRatiosResponse>(url, signal)
+}
+
+export function fetchRatios(
   mode: RatioMode,
   state: RatiosQueryState,
   signal?: AbortSignal,
 ): Promise<PaginatedRatiosResponse> {
-  return fetchJson<PaginatedRatiosResponse>(buildRatiosApiUrl(mode, state), signal)
+  return fetchRatiosByUrl(buildRatiosApiUrl(mode, state), signal)
 }
 
-export async function fetchFilterOptions(
+export function fetchFilterOptions(
   thresholds: BaseRatiosThresholds,
   signal?: AbortSignal,
 ): Promise<RatiosFilterOptionsResponse> {

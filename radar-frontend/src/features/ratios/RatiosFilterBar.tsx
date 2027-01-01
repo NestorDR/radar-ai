@@ -3,7 +3,7 @@
  * More Filters popover (Strategy, Min Profit vs Change, Min Signals) and Clear reset.
  */
 
-import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Calendar, ChevronDown, SlidersHorizontal, X } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { fromPercent, toPercent } from '@/lib/ratios-format'
 import {
   countMoreFilterOverrides,
   DEFAULT_RATIOS_QUERY,
@@ -22,14 +23,18 @@ import {
 import { cn } from '@/lib/utils'
 import {
   isEvaluateOption,
+  RATIO_MODES,
+  type RatioMode,
   type RatiosFilterOptionsResponse,
   type RatiosQueryState,
 } from '@/types/ratios'
 
 interface RatiosFilterBarProps {
+  mode: RatioMode
   query: RatiosQueryState
   filterOptions: RatiosFilterOptionsResponse | null
   filterOptionsError: string | null
+  onRetryFilterOptions: () => void
   onUpdateQuery: (patch: Partial<RatiosQueryState>) => void
   onResetFilters: () => void
 }
@@ -51,23 +56,30 @@ function toggleInList(list: string[], value: string, checked: boolean): string[]
   return list.filter((item) => item !== value)
 }
 
-function pillTriggerClass(active: boolean): string | undefined {
-  return cn(active && 'border-primary/60 bg-primary/10')
-}
-
 interface FilterPopoverProps {
   active?: boolean
+  onOpenChange?: (open: boolean) => void
   contentClassName: string
   trigger: ReactNode
   children: ReactNode
 }
 
-function FilterPopover({ active = false, contentClassName, trigger, children }: FilterPopoverProps) {
+function FilterPopover({
+  active = false,
+  onOpenChange,
+  contentClassName,
+  trigger,
+  children,
+}: FilterPopoverProps) {
   return (
-    <Popover>
+    <Popover onOpenChange={onOpenChange}>
       <PopoverTrigger
         render={
-          <Button variant="outline" size="sm" className={pillTriggerClass(active)}>
+          <Button
+            variant="outline"
+            size="sm"
+            className={cn(active && 'border-primary/60 bg-primary/10')}
+          >
             {trigger}
           </Button>
         }
@@ -79,19 +91,63 @@ function FilterPopover({ active = false, contentClassName, trigger, children }: 
   )
 }
 
-function parseDraftNumber(draft: string | null): number | null {
-  if (draft === null) return null
-  const trimmed = draft.trim()
-  if (trimmed === '') return null
-  const num = Number(trimmed)
-  return Number.isFinite(num) ? num : null
+interface NumericDraftInputProps {
+  value: number
+  min?: number
+  max?: number
+  step?: number | 'any'
+  onCommit: (value: number) => void
+}
+
+function NumericDraftInput({ value, min, max, step, onCommit }: NumericDraftInputProps) {
+  // useState holds an in-progress numeric string (null when idle) so presets, Clear, and URL loads
+  // reflect directly without a synchronizing useEffect.
+  const [draft, setDraft] = useState<string | null>(null)
+  // useRef prevents Escape-cancelled edits from committing on the blur fired as the Popover closes.
+  const skipBlurCommitRef = useRef(false)
+
+  function commit() {
+    if (skipBlurCommitRef.current) {
+      skipBlurCommitRef.current = false
+      return
+    }
+    const trimmed = draft?.trim() ?? ''
+    setDraft(null)
+    if (trimmed === '') return
+    const parsed = Number(trimmed)
+    if (Number.isFinite(parsed)) {
+      onCommit(parsed)
+    }
+  }
+
+  return (
+    <Input
+      type="number"
+      min={min}
+      max={max}
+      step={step}
+      value={draft ?? String(value)}
+      onChange={(e) => {
+        skipBlurCommitRef.current = false
+        setDraft(e.target.value)
+      }}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          skipBlurCommitRef.current = true
+          setDraft(null)
+        } else if (e.key === 'Enter') {
+          commit()
+        }
+      }}
+    />
+  )
 }
 
 interface CheckboxFacetListProps {
   options: readonly string[]
   selected: readonly string[]
   emptyMessage: string
-  errorMessage?: string | null
   boldItems?: boolean
   maxHeightClass?: string
   onToggle: (value: string, checked: boolean) => void
@@ -101,17 +157,12 @@ function CheckboxFacetList({
   options,
   selected,
   emptyMessage,
-  errorMessage,
   boldItems = false,
   maxHeightClass = 'max-h-56',
   onToggle,
 }: CheckboxFacetListProps) {
   if (options.length === 0) {
-    return (
-      <p className="py-2 text-center text-xs text-muted-foreground">
-        {errorMessage ? `Unable to load options: ${errorMessage}` : emptyMessage}
-      </p>
-    )
+    return <p className="py-2 text-center text-xs text-muted-foreground">{emptyMessage}</p>
   }
 
   return (
@@ -133,23 +184,17 @@ function CheckboxFacetList({
 }
 
 export function RatiosFilterBar({
+  mode,
   query,
   filterOptions,
   filterOptionsError,
+  onRetryFilterOptions,
   onUpdateQuery,
   onResetFilters,
 }: RatiosFilterBarProps) {
   // useState keeps the Security search input local to this popover because typing a search
   // term should not trigger API requests or pollute the shareable URL.
   const [symbolSearch, setSymbolSearch] = useState('')
-
-  // useState holds optional in-progress numeric drafts (null when not editing) so presets,
-  // Clear, and URL loads reflect directly without a synchronizing useEffect.
-  const [gainProbDraft, setGainProbDraft] = useState<string | null>(null)
-  // useState holds the Min Profit vs Change (%) draft while typing until Enter or blur.
-  const [profitVsChangeDraft, setProfitVsChangeDraft] = useState<string | null>(null)
-  // useState holds the Min Signals integer draft while typing until Enter or blur.
-  const [minSignalsDraft, setMinSignalsDraft] = useState<string | null>(null)
 
   const availableSymbols = mergeSelectedOptions(filterOptions?.symbols ?? [], query.symbols)
   const filteredSymbols = symbolSearch.trim()
@@ -169,42 +214,17 @@ export function RatiosFilterBar({
   const moreOverridesCount = countMoreFilterOverrides(query)
   const anyActiveFilter = hasActiveFilters(query)
 
-  const gainProbPct = Number((query.min_gain_prob * 100).toFixed(1))
-  const profitVsChangePct = Math.round(query.min_profit_vs_change * 100)
+  const gainProbPct = toPercent(query.min_gain_prob)
+  const profitVsChangePct = toPercent(query.min_profit_vs_change)
 
+  const isExitsView = mode === RATIO_MODES.bestExits
+  const dateFieldLabel = isExitsView ? 'Exit Date' : 'Input Date'
+  // Best Exits filters output_date on the backend; the other three views filter input_date.
+  const minDateBound = isExitsView ? dateRange?.min_output_date : dateRange?.min_input_date
   const dateLabel =
     query.date_from || query.date_to
-      ? `${query.date_from ?? '...'} → ${query.date_to ?? '...'}`
-      : 'Date'
-
-  function commitGainProbDraft() {
-    const num = parseDraftNumber(gainProbDraft)
-    setGainProbDraft(null)
-    if (num === null) return
-    const clamped = Math.min(100, Math.max(0, num))
-    // Support up to 1 decimal percent (e.g. 55.5% -> 0.555) without rounding to whole integers.
-    onUpdateQuery({ min_gain_prob: Math.round(clamped * 10) / 1000 })
-  }
-
-  function commitProfitVsChangeDraft() {
-    const num = parseDraftNumber(profitVsChangeDraft)
-    setProfitVsChangeDraft(null)
-    if (num === null) return
-    onUpdateQuery({ min_profit_vs_change: num / 100 })
-  }
-
-  function commitMinSignalsDraft() {
-    const num = parseDraftNumber(minSignalsDraft)
-    setMinSignalsDraft(null)
-    if (num === null || !Number.isInteger(num) || num < 0) return
-    onUpdateQuery({ min_signals: num })
-  }
-
-  function handleEnterCommit(event: KeyboardEvent<HTMLInputElement>, commit: () => void) {
-    if (event.key === 'Enter') {
-      commit()
-    }
-  }
+      ? `${dateFieldLabel}: ${query.date_from ?? '...'} → ${query.date_to ?? '...'}`
+      : dateFieldLabel
 
   function updateDateBound(field: 'date_from' | 'date_to', rawValue: string) {
     const value = rawValue || null
@@ -227,6 +247,9 @@ export function RatiosFilterBar({
       {/* 1. Security multi-select pill */}
       <FilterPopover
         active={query.symbols.length > 0}
+        onOpenChange={(open) => {
+          if (!open) setSymbolSearch('')
+        }}
         contentClassName="w-64 p-2"
         trigger={
           <>
@@ -259,7 +282,6 @@ export function RatiosFilterBar({
             options={filteredSymbols}
             selected={query.symbols}
             emptyMessage="No symbols found"
-            errorMessage={filterOptionsError}
             boldItems
             onToggle={(symbol, checked) =>
               onUpdateQuery({ symbols: toggleInList(query.symbols, symbol, checked) })
@@ -346,15 +368,15 @@ export function RatiosFilterBar({
         </div>
         <label className="block space-y-1 text-xs">
           <span className="text-muted-foreground">Custom minimum (%)</span>
-          <Input
-            type="number"
+          <NumericDraftInput
             min={0}
             max={100}
             step={0.5}
-            value={gainProbDraft ?? String(gainProbPct)}
-            onChange={(e) => setGainProbDraft(e.target.value)}
-            onBlur={commitGainProbDraft}
-            onKeyDown={(e) => handleEnterCommit(e, commitGainProbDraft)}
+            value={gainProbPct}
+            onCommit={(num) => {
+              const clamped = Math.min(100, Math.max(0, num))
+              onUpdateQuery({ min_gain_prob: fromPercent(clamped) })
+            }}
           />
         </label>
       </FilterPopover>
@@ -388,7 +410,7 @@ export function RatiosFilterBar({
             <span className="text-muted-foreground">From</span>
             <Input
               type="date"
-              min={dateRange?.min_input_date ?? undefined}
+              min={minDateBound ?? undefined}
               max={query.date_to ?? undefined}
               value={query.date_from ?? ''}
               onChange={(e) => updateDateBound('date_from', e.target.value)}
@@ -398,7 +420,7 @@ export function RatiosFilterBar({
             <span className="text-muted-foreground">To</span>
             <Input
               type="date"
-              min={query.date_from ?? dateRange?.min_input_date ?? undefined}
+              min={query.date_from ?? minDateBound ?? undefined}
               value={query.date_to ?? ''}
               onChange={(e) => updateDateBound('date_to', e.target.value)}
             />
@@ -419,6 +441,7 @@ export function RatiosFilterBar({
 
       {/* More filters popover: Strategy, Min Profit vs Change, Min Signals */}
       <FilterPopover
+        active={moreOverridesCount > 0}
         contentClassName="w-68 space-y-3 p-3"
         trigger={
           <>
@@ -438,7 +461,6 @@ export function RatiosFilterBar({
             options={availableStrategies}
             selected={query.strategies}
             emptyMessage="No strategies available"
-            errorMessage={filterOptionsError}
             maxHeightClass="max-h-36"
             onToggle={(strategy, checked) =>
               onUpdateQuery({ strategies: toggleInList(query.strategies, strategy, checked) })
@@ -449,25 +471,19 @@ export function RatiosFilterBar({
         <div className="grid grid-cols-2 gap-2 border-t border-border pt-2.5">
           <label className="space-y-1 text-xs">
             <span className="text-muted-foreground">Min Profit vs Chg (%)</span>
-            <Input
-              type="number"
-              step={5}
-              value={profitVsChangeDraft ?? String(profitVsChangePct)}
-              onChange={(e) => setProfitVsChangeDraft(e.target.value)}
-              onBlur={commitProfitVsChangeDraft}
-              onKeyDown={(e) => handleEnterCommit(e, commitProfitVsChangeDraft)}
+            <NumericDraftInput
+              step="any"
+              value={profitVsChangePct}
+              onCommit={(num) => onUpdateQuery({ min_profit_vs_change: fromPercent(num) })}
             />
           </label>
           <label className="space-y-1 text-xs">
             <span className="text-muted-foreground">Min Signals</span>
-            <Input
-              type="number"
+            <NumericDraftInput
               min={0}
               step={1}
-              value={minSignalsDraft ?? String(query.min_signals)}
-              onChange={(e) => setMinSignalsDraft(e.target.value)}
-              onBlur={commitMinSignalsDraft}
-              onKeyDown={(e) => handleEnterCommit(e, commitMinSignalsDraft)}
+              value={query.min_signals}
+              onCommit={(num) => onUpdateQuery({ min_signals: Math.max(0, Math.round(num)) })}
             />
           </label>
         </div>
@@ -478,6 +494,20 @@ export function RatiosFilterBar({
           <X className="size-3.5" aria-hidden="true" />
           <span>Clear</span>
         </Button>
+      )}
+
+      {filterOptionsError && (
+        <div
+          role="alert"
+          className="flex items-center gap-1.5 rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1 text-xs text-destructive"
+        >
+          <span className="max-w-52 truncate" title={filterOptionsError}>
+            Filter options unavailable: {filterOptionsError}
+          </span>
+          <Button type="button" variant="ghost" size="xs" onClick={onRetryFilterOptions}>
+            Retry
+          </Button>
+        </div>
       )}
     </section>
   )

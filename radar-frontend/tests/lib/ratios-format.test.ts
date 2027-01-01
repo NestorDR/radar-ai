@@ -20,6 +20,8 @@ describe('ratios-format', () => {
   it('formats ISO dates as dd-mmm-yy without timezone drift', () => {
     assert.equal(formatDate('2026-12-31'), '31-Dec-26')
     assert.equal(formatDate('2026-01-05T00:00:00.000Z'), '05-Jan-26')
+    assert.equal(formatDate('2026-02-99'), '2026-02-99')
+    assert.equal(formatDate('2026-02--5'), '2026-02--5')
     assert.equal(formatDate(null), '')
   })
 
@@ -33,9 +35,10 @@ describe('ratios-format', () => {
     assert.equal(formatPercent(4.12, 0), '412%')
   })
 
-  it('formats inputs omitting period and formats indicators compactly', () => {
+  it('formats inputs omitting period when other keys exist and formats indicators compactly', () => {
     assert.equal(formatInputs({ period: 14, out: 67, in: 59 }), 'in: 59, out: 67')
-    assert.equal(formatInputs({ period: 14 }), '')
+    assert.equal(formatInputs({ period: 20 }), 'period: 20')
+    assert.equal(formatInputs({ period: 200 }), 'period: 200')
     assert.equal(
       formatIndicators({ low: 94.2, rsi: 59.3, up: 129.9 }),
       'rsi: 59.3, up: 129.9, low: 94.2',

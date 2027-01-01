@@ -4,13 +4,17 @@
  */
 
 import {
+  DEFAULT_RATIO_MODE,
   isEvaluateOption,
+  isRatioMode,
   SORTABLE_RATIO_FIELD_LIST,
   type EvaluateOption,
+  type RatioMode,
   type RatiosQueryState,
   type SortableRatioField,
   type SortDirection,
 } from '../types/ratios.ts'
+import { parseIsoDateParts } from './ratios-format.ts'
 
 export const PAGE_SIZE_OPTIONS = [25, 50, 100, 200] as const
 
@@ -29,12 +33,6 @@ export const DEFAULT_RATIOS_QUERY: RatiosQueryState = {
   date_from: null,
   date_to: null,
 }
-
-export const SORTABLE_RATIO_FIELDS: ReadonlySet<SortableRatioField> = new Set(
-  SORTABLE_RATIO_FIELD_LIST,
-)
-
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
 function parsePositiveInt(raw: string | null, fallback: number, min = 1, max = Infinity): number {
   if (!raw) return fallback
@@ -68,15 +66,21 @@ function parseSortDirection(raw: string | null): SortDirection {
 }
 
 function parseSortBy(raw: string | null): SortableRatioField | null {
-  if (raw && SORTABLE_RATIO_FIELDS.has(raw as SortableRatioField)) {
-    return raw as SortableRatioField
-  }
-  return null
+  return raw ? (SORTABLE_RATIO_FIELD_LIST.find((field) => field === raw) ?? null) : null
 }
 
 function parseIsoDate(raw: string | null): string | null {
-  if (raw && ISO_DATE_RE.test(raw)) return raw
-  return null
+  return raw && parseIsoDateParts(raw) ? raw : null
+}
+
+function roundThreshold(value: number): number {
+  return Math.round(value * 1000) / 1000
+}
+
+/** Parse `?view=` into a validated `RatioMode`, falling back to `DEFAULT_RATIO_MODE`. */
+export function parseRatioModeFromSearch(search: string): RatioMode {
+  const raw = new URLSearchParams(search).get('view')
+  return raw && isRatioMode(raw) ? raw : DEFAULT_RATIO_MODE
 }
 
 /** Parse `window.location.search` into a validated `RatiosQueryState` with defaults. */
@@ -86,6 +90,8 @@ export function parseRatiosQueryFromSearch(search: string): RatiosQueryState {
   const pageSize = PAGE_SIZE_OPTIONS.includes(rawPageSize as (typeof PAGE_SIZE_OPTIONS)[number])
     ? rawPageSize
     : DEFAULT_RATIOS_QUERY.page_size
+  const rawDateFrom = parseIsoDate(params.get('date_from'))
+  const rawDateTo = parseIsoDate(params.get('date_to'))
 
   return {
     page: parsePositiveInt(params.get('page'), DEFAULT_RATIOS_QUERY.page, 1),
@@ -96,23 +102,27 @@ export function parseRatiosQueryFromSearch(search: string): RatiosQueryState {
     timeframes: parseStringList(params, 'timeframes'),
     strategies: parseStringList(params, 'strategies'),
     evaluate: parseEvaluate(params.get('evaluate')),
-    min_gain_prob: parseFiniteFloat(
-      params.get('min_gain_prob'),
-      DEFAULT_RATIOS_QUERY.min_gain_prob,
-      0,
-      1,
+    min_gain_prob: roundThreshold(
+      parseFiniteFloat(
+        params.get('min_gain_prob'),
+        DEFAULT_RATIOS_QUERY.min_gain_prob,
+        0,
+        1,
+      ),
     ),
-    min_profit_vs_change: parseFiniteFloat(
-      params.get('min_profit_vs_change'),
-      DEFAULT_RATIOS_QUERY.min_profit_vs_change,
+    min_profit_vs_change: roundThreshold(
+      parseFiniteFloat(
+        params.get('min_profit_vs_change'),
+        DEFAULT_RATIOS_QUERY.min_profit_vs_change,
+      ),
     ),
     min_signals: parsePositiveInt(
       params.get('min_signals'),
       DEFAULT_RATIOS_QUERY.min_signals,
       0,
     ),
-    date_from: parseIsoDate(params.get('date_from')),
-    date_to: parseIsoDate(params.get('date_to')),
+    date_from: rawDateFrom && rawDateTo && rawDateFrom > rawDateTo ? rawDateTo : rawDateFrom,
+    date_to: rawDateFrom && rawDateTo && rawDateFrom > rawDateTo ? rawDateFrom : rawDateTo,
   }
 }
 
@@ -149,11 +159,15 @@ export function appendOptionalRatioParams(
 }
 
 /**
- * Serialize `RatiosQueryState` to a query string (without leading `?`),
- * omitting parameters that match `DEFAULT_RATIOS_QUERY` to keep URLs clean.
+ * Serialize `mode` and `RatiosQueryState` to a query string (without leading `?`),
+ * always including `view` and omitting filter/pagination fields that match defaults.
  */
-export function serializeRatiosQueryToSearch(state: RatiosQueryState): string {
+export function serializeRatiosQueryToSearch(
+  state: RatiosQueryState,
+  mode: RatioMode = DEFAULT_RATIO_MODE,
+): string {
   const params = new URLSearchParams()
+  params.set('view', mode)
 
   if (state.page !== DEFAULT_RATIOS_QUERY.page) {
     params.set('page', String(state.page))
@@ -173,6 +187,11 @@ export function serializeRatiosQueryToSearch(state: RatiosQueryState): string {
 
   appendOptionalRatioParams(params, state)
   return params.toString()
+}
+
+/** Return true when two query states produce the same canonical serialized query string. */
+export function isSameRatiosQuery(a: RatiosQueryState, b: RatiosQueryState): boolean {
+  return serializeRatiosQueryToSearch(a) === serializeRatiosQueryToSearch(b)
 }
 
 /** Return true when any filter differs from `DEFAULT_RATIOS_QUERY` (excluding page/sort). */

@@ -8,6 +8,7 @@ import { flexRender, useTable, type ColumnVisibilityState, type SortingState } f
 import { ArrowDown, ArrowUp } from 'lucide-react'
 
 import { ratiosColumns, ratiosTableFeatures } from '@/features/ratios/ratios-columns'
+import { getResultTone, isBullMarket } from '@/lib/ratios-format'
 import { cn } from '@/lib/utils'
 import type { RatioItem, SortableRatioField, SortDirection } from '@/types/ratios'
 
@@ -33,7 +34,7 @@ export function RatiosTable({
   // Derive TanStack SortingState during render instead of duplicating sortBy/sortDir in useState.
   const sorting: SortingState = sortBy ? [{ id: sortBy, desc: sortDir === 'desc' }] : []
 
-  // useTable (TanStack v9) manages 31 column definitions, visibility, and sort indicators
+  // useTable (TanStack v9) manages column definitions, visibility, and sort indicators
   // while manualSorting delegates actual sorting and pagination to radar-backend.
   const table = useTable({
     features: ratiosTableFeatures,
@@ -65,6 +66,15 @@ export function RatiosTable({
                     <th
                       key={header.id}
                       scope="col"
+                      aria-sort={
+                        sorted === 'asc'
+                          ? 'ascending'
+                          : sorted === 'desc'
+                            ? 'descending'
+                            : canSort
+                              ? 'none'
+                              : undefined
+                      }
                       className={cn(
                         'sticky top-0 border-b border-border bg-muted px-2 py-2.5 text-left font-medium whitespace-nowrap text-muted-foreground select-none',
                         isSymbol ? 'left-0 z-30 border-r border-border' : 'z-20',
@@ -115,10 +125,8 @@ export function RatiosTable({
                 </tr>
               ))
               : table.getRowModel().rows.map((row) => {
-                  const isBear = row.original.market === 'Bear'
-                  const lastResult = row.original.last_result
-                  const isNegativeResult = lastResult !== null && lastResult < 0
-                  const isPositiveResult = lastResult !== null && lastResult > 0
+                  const isBear = !isBullMarket(row.original.market)
+                  const resultTone = getResultTone(row.original.last_result)
 
                   return (
                     <tr
@@ -128,9 +136,9 @@ export function RatiosTable({
                       {row.getVisibleCells().map((cell) => {
                         const isSymbol = cell.column.id === 'symbol'
                         const isNegResultCell =
-                          cell.column.id === 'last_result' && isNegativeResult
+                          cell.column.id === 'last_result' && resultTone === 'negative'
                         const isPosResultCell =
-                          cell.column.id === 'last_result' && isPositiveResult
+                          cell.column.id === 'last_result' && resultTone === 'positive'
                         const isCurrentPriceCell = cell.column.id === 'last_price'
                         const isSignalPriceCell =
                           cell.column.id === 'input_price' || cell.column.id === 'output_price'
@@ -147,7 +155,9 @@ export function RatiosTable({
                               'border-b border-border/70 px-2 py-2 align-middle whitespace-nowrap',
                               // Keep sticky Security cell opaque on both rest and hover so scrolled columns never bleed through.
                               isSymbol &&
-                                'sticky left-0 z-10 border-r border-border bg-card group-hover:bg-accent',
+                                (isBear
+                                  ? 'sticky left-0 z-10 border-r border-border bg-radar-bear-row group-hover:bg-accent'
+                                  : 'sticky left-0 z-10 border-r border-border bg-card group-hover:bg-accent'),
                               // Full-bleed cell fills (spanning padding) for non-zero Last Result, Current Price, and Input/Output Prices.
                               isNegResultCell &&
                                 'bg-radar-bear-bg text-radar-bear group-hover:brightness-110',

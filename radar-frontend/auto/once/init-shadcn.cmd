@@ -38,6 +38,9 @@ if errorlevel 1 (
 :: --yes      : skips confirmation prompts using detected Vite + Tailwind v4 settings.
 call pnpm dlx shadcn@latest init --base base --yes || goto command_failed
 
+:: Move shadcn CLI from dependencies to devDependencies (not imported at runtime)
+call pnpm add -D shadcn || goto command_failed
+
 :: Smoke checks: typecheck, linter, and production build
 call pnpm run typecheck || goto command_failed
 call pnpm run lint || goto command_failed

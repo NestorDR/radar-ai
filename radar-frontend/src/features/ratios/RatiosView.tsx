@@ -1,16 +1,16 @@
 /**
- * Top-level shell for the Ratios dashboard, parameterized by `mode` so Best Entries,
- * Best Exits, and All Ratios can plug into the same component tree in a follow-up change.
- * Owns URL-backed query state and passes data/callbacks down via unidirectional data flow.
+ * Top-level shell for the Ratios dashboard, supporting Best by Date, Best Entries,
+ * Best Exits, and All Ratios via a compact toolbar selector and URL ?view= state.
+ * Owns URL-backed mode/query state and passes data/callbacks down via unidirectional data flow.
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ColumnVisibilityState } from '@tanstack/react-table'
-import { AlertCircle, RotateCcw } from 'lucide-react'
+import { AlertCircle, Check, ChevronDown, RotateCcw } from 'lucide-react'
 
 import { AppHeader } from '@/components/layout/AppHeader'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { RatiosCardList } from '@/features/ratios/RatiosCardList'
 import { RatiosColumnsPopover } from '@/features/ratios/RatiosColumnsPopover'
 import { RatiosFilterBar } from '@/features/ratios/RatiosFilterBar'
@@ -21,53 +21,61 @@ import { useRatiosData } from '@/hooks/use-ratios-data'
 import { useTheme } from '@/hooks/use-theme'
 import {
   DEFAULT_RATIOS_QUERY,
+  isSameRatiosQuery,
+  parseRatioModeFromSearch,
   parseRatiosQueryFromSearch,
   serializeRatiosQueryToSearch,
 } from '@/lib/ratios-url-state'
 import { cn } from '@/lib/utils'
-import type { RatioMode, RatiosQueryState, SortableRatioField, SortDirection } from '@/types/ratios'
+import {
+  DEFAULT_RATIO_MODE,
+  RATIO_MODE_LIST,
+  RATIO_MODES,
+  type RatioMode,
+  type RatiosQueryState,
+  type SortableRatioField,
+  type SortDirection,
+} from '@/types/ratios'
 
-interface RatiosViewProps {
-  mode?: RatioMode
+const VIEW_META: Record<RatioMode, { label: string; description: string }> = {
+  [RATIO_MODES.bestByDate]: {
+    label: 'Best by Date',
+    description: 'Open & closed · best per day',
+  },
+  [RATIO_MODES.bestEntries]: {
+    label: 'Best Entries',
+    description: 'Open positions · best per day',
+  },
+  [RATIO_MODES.bestExits]: {
+    label: 'Best Exits',
+    description: 'Closed positions · best per day',
+  },
+  [RATIO_MODES.all]: {
+    label: 'All Ratios',
+    description: 'All setups · ungrouped',
+  },
 }
 
-const MODE_LABELS: Record<RatioMode, string> = {
-  'best-by-date': 'Best by Date',
-  'best-entries': 'Best Entries',
-  'best-exits': 'Best Exits',
-  all: 'All Ratios',
-}
-
-function isPatchNoOp(prev: RatiosQueryState, patch: Partial<RatiosQueryState>): boolean {
-  for (const [key, value] of Object.entries(patch) as [
-    keyof RatiosQueryState,
-    RatiosQueryState[keyof RatiosQueryState],
-  ][]) {
-    const prevValue = prev[key]
-    if (Array.isArray(value) && Array.isArray(prevValue)) {
-      if (
-        value.length !== prevValue.length ||
-        value.some((item, idx) => item !== prevValue[idx])
-      ) {
-        return false
-      }
-      continue
-    }
-    if (value !== prevValue) {
-      return false
-    }
-  }
-  return true
-}
-
-export function RatiosView({ mode = 'best-by-date' }: RatiosViewProps) {
+export function RatiosView() {
   // useTheme manages the persisted dark/light preference and <html class="dark"> toggle.
   const { theme, toggleTheme } = useTheme()
+
+  // useState with a lazy initializer reads the active view from ?view= once on mount.
+  const [mode, setMode] = useState<RatioMode>(() =>
+    parseRatioModeFromSearch(window.location.search),
+  )
+
+  // useState controls the view-selector Popover open state so choosing a view closes it.
+  const [viewMenuOpen, setViewMenuOpen] = useState(false)
 
   // useState with a lazy initializer loads filter/sort/page state from the URL once on mount.
   const [query, setQuery] = useState<RatiosQueryState>(() =>
     parseRatiosQueryFromSearch(window.location.search),
   )
+
+  // useRef tracks whether the next URL sync should push a history entry (view switch)
+  // or replace the current one (filter/sort/page).
+  const historyActionRef = useRef<'replace' | 'push'>('replace')
 
   // useState keeps desktop column visibility local because table layout preferences should not
   // clutter shareable filter URLs.
@@ -75,26 +83,60 @@ export function RatiosView({ mode = 'best-by-date' }: RatiosViewProps) {
     DEFAULT_COLUMN_VISIBILITY,
   )
 
-  // useEffect keeps the browser address bar synchronized whenever React query state changes.
+  // useEffect keeps the browser address bar synchronized whenever view or query state changes.
   useEffect(() => {
-    const serialized = serializeRatiosQueryToSearch(query)
-    const nextUrl = serialized ? `?${serialized}` : window.location.pathname
-    window.history.replaceState(null, '', nextUrl)
-  }, [query])
+    const action = historyActionRef.current
+    historyActionRef.current = 'replace'
+
+    const serialized = serializeRatiosQueryToSearch(query, mode)
+    const nextSearch = `?${serialized}`
+    if (nextSearch === window.location.search) return
+
+    if (action === 'push') {
+      window.history.pushState(null, '', nextSearch)
+    } else {
+      window.history.replaceState(null, '', nextSearch)
+    }
+  }, [mode, query])
+
+  // useEffect listens for browser Back/Forward navigation so view switches restore cleanly.
+  useEffect(() => {
+    function handlePopState() {
+      setMode(parseRatioModeFromSearch(window.location.search))
+      setQuery(parseRatiosQueryFromSearch(window.location.search))
+    }
+
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
 
   // useRatiosData isolates API fetching, AbortController cleanup, and pagination state.
-  const { items, total, totalPages, isLoading, error, filterOptions, filterOptionsError, retry } =
-    useRatiosData(mode, query)
+  const {
+    items,
+    total,
+    totalPages,
+    settledPage,
+    settledPageSize,
+    isLoading,
+    error,
+    filterOptions,
+    filterOptionsError,
+    retry,
+    retryFilterOptions,
+  } = useRatiosData(mode, query)
+
+  const activeViewLabel = VIEW_META[mode].label
+
+  // useEffect keeps the browser tab title aligned with the active ratios view.
+  useEffect(() => {
+    document.title = `Radar AI — ${activeViewLabel}`
+  }, [activeViewLabel])
 
   function handleFilterPatch(patch: Partial<RatiosQueryState>) {
     // Functional updater avoids stale closures; skip state update on no-op clicks, otherwise reset page to 1.
     setQuery((prev) => {
-      if (isPatchNoOp(prev, patch)) return prev
-      return {
-        ...prev,
-        ...patch,
-        page: 1,
-      }
+      const next = { ...prev, ...patch }
+      return isSameRatiosQuery(next, prev) ? prev : { ...next, page: 1 }
     })
   }
 
@@ -106,12 +148,32 @@ export function RatiosView({ mode = 'best-by-date' }: RatiosViewProps) {
         sort_by: prev.sort_by,
         sort_dir: prev.sort_dir,
       }
-      return isPatchNoOp(prev, next) ? prev : next
+      return isSameRatiosQuery(prev, next) ? prev : next
     })
   }
 
+  function handleSelectMode(nextMode: RatioMode) {
+    setViewMenuOpen(false)
+    if (nextMode === mode) return
+
+    historyActionRef.current = 'push'
+    setMode(nextMode)
+    // Keep active filters and page_size across views, but reset page and custom sort so
+    // each view opens on page 1 with its own backend default ordering.
+    setQuery((prev) => ({
+      ...prev,
+      page: 1,
+      sort_by: null,
+      sort_dir: 'desc',
+    }))
+  }
+
   function handleResetHome() {
-    setQuery((prev) => (isPatchNoOp(prev, DEFAULT_RATIOS_QUERY) ? prev : DEFAULT_RATIOS_QUERY))
+    if (mode !== DEFAULT_RATIO_MODE) {
+      historyActionRef.current = 'push'
+      setMode(DEFAULT_RATIO_MODE)
+    }
+    setQuery((prev) => (isSameRatiosQuery(prev, DEFAULT_RATIOS_QUERY) ? prev : DEFAULT_RATIOS_QUERY))
   }
 
   function setSort(field: SortableRatioField | null, dir: SortDirection = 'desc') {
@@ -139,20 +201,64 @@ export function RatiosView({ mode = 'best-by-date' }: RatiosViewProps) {
       <AppHeader theme={theme} onToggleTheme={toggleTheme} onResetHome={handleResetHome} />
 
       <main className="flex min-h-0 flex-1 flex-col gap-3 px-3 py-3 sm:px-5 sm:py-4">
-        {/* View-level toolbar: active view badge, total count, filter pills, and desktop column selector */}
+        {/* View-level toolbar: view selector, total count, filter pills, and desktop column selector */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary" className="font-medium">
-              {MODE_LABELS[mode]}
-            </Badge>
+            <Popover open={viewMenuOpen} onOpenChange={setViewMenuOpen}>
+              <PopoverTrigger
+                render={
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    aria-label="Select ratios view"
+                    className="font-medium"
+                  >
+                    <span>{activeViewLabel}</span>
+                    <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                  </Button>
+                }
+              />
+              <PopoverContent align="start" className="w-64 p-1.5">
+                <div className="flex flex-col gap-0.5">
+                  {RATIO_MODE_LIST.map((optionMode) => {
+                    const option = VIEW_META[optionMode]
+                    const selected = optionMode === mode
+                    return (
+                      <button
+                        key={optionMode}
+                        type="button"
+                        aria-current={selected ? 'true' : undefined}
+                        onClick={() => handleSelectMode(optionMode)}
+                        className={cn(
+                          'flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left transition-colors hover:bg-accent',
+                          selected && 'bg-accent/80',
+                        )}
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs font-medium text-foreground">{option.label}</div>
+                          <div className="text-[11px] text-muted-foreground">
+                            {option.description}
+                          </div>
+                        </div>
+                        {selected && (
+                          <Check className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+              </PopoverContent>
+            </Popover>
             <span className="font-mono text-xs tabular-nums text-muted-foreground">
               {isLoading ? 'Loading...' : `${total.toLocaleString()} setups`}
             </span>
             <span className="hidden h-4 w-px bg-border sm:inline-block" aria-hidden="true" />
             <RatiosFilterBar
+              mode={mode}
               query={query}
               filterOptions={filterOptions}
               filterOptionsError={filterOptionsError}
+              onRetryFilterOptions={retryFilterOptions}
               onUpdateQuery={handleFilterPatch}
               onResetFilters={handleResetFilters}
             />
@@ -226,6 +332,7 @@ export function RatiosView({ mode = 'best-by-date' }: RatiosViewProps) {
               onToggleSort={handleToggleDesktopSort}
             />
             <RatiosCardList
+              key={`${mode}:${query.page}`}
               items={items}
               isLoading={isLoading}
               sortBy={query.sort_by}
@@ -238,6 +345,8 @@ export function RatiosView({ mode = 'best-by-date' }: RatiosViewProps) {
         <RatiosPagination
           page={query.page}
           pageSize={query.page_size}
+          displayPage={settledPage}
+          displayPageSize={settledPageSize}
           visibleCount={items.length}
           total={total}
           totalPages={totalPages}

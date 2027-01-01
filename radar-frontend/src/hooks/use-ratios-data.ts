@@ -6,7 +6,8 @@
 
 import { useEffect, useState } from 'react'
 
-import { fetchFilterOptions, fetchRatios } from '@/lib/ratios-api'
+import { buildRatiosApiUrl, fetchFilterOptions, fetchRatiosByUrl } from '@/lib/ratios-api'
+import { DEFAULT_RATIOS_QUERY } from '@/lib/ratios-url-state'
 import type {
   RatioItem,
   RatioMode,
@@ -18,6 +19,8 @@ interface RatiosListState {
   items: RatioItem[]
   total: number
   totalPages: number
+  page: number
+  pageSize: number
   settledKey: string
   error: string | null
 }
@@ -26,12 +29,14 @@ const INITIAL_LIST_STATE: RatiosListState = {
   items: [],
   total: 0,
   totalPages: 0,
+  page: DEFAULT_RATIOS_QUERY.page,
+  pageSize: DEFAULT_RATIOS_QUERY.page_size,
   settledKey: '',
   error: null,
 }
 
 export function useRatiosData(mode: RatioMode, query: RatiosQueryState) {
-  const requestKey = `${mode}:${JSON.stringify(query)}`
+  const requestKey = buildRatiosApiUrl(mode, query)
 
   // useState with a single state object keeps items, total, totalPages, settledKey, and error
   // updating atomically per fetch without the boilerplate of a reducer.
@@ -41,12 +46,15 @@ export function useRatiosData(mode: RatioMode, query: RatiosQueryState) {
   // base-threshold changes, not on every facet/sort/page change.
   const [filterOptions, setFilterOptions] = useState<RatiosFilterOptionsResponse | null>(null)
 
-  // useState surfaces /filter-options failures separately so filter popovers can explain why
+  // useState surfaces /filter-options failures separately so the filter bar can explain why
   // options failed to load instead of showing empty lists silently.
   const [filterOptionsError, setFilterOptionsError] = useState<string | null>(null)
 
-  // useState counter lets the Retry button re-trigger both fetch effects without mutating query.
+  // useState counter lets the Retry button re-trigger the ratios list without touching filter options.
   const [retryToken, setRetryToken] = useState(0)
+
+  // useState counter lets filter-options Retry re-fetch options without reloading the ratios list.
+  const [filterOptionsRetryToken, setFilterOptionsRetryToken] = useState(0)
 
   const activeKey = `${requestKey}:${retryToken}`
 
@@ -55,12 +63,15 @@ export function useRatiosData(mode: RatioMode, query: RatiosQueryState) {
   useEffect(() => {
     const controller = new AbortController()
 
-    fetchRatios(mode, query, controller.signal)
+    fetchRatiosByUrl(requestKey, controller.signal)
       .then((response) => {
+        if (controller.signal.aborted) return
         setListState({
           items: response.items,
           total: response.total,
           totalPages: response.total_pages,
+          page: response.page,
+          pageSize: response.page_size,
           settledKey: activeKey,
           error: null,
         })
@@ -69,19 +80,20 @@ export function useRatiosData(mode: RatioMode, query: RatiosQueryState) {
         if (controller.signal.aborted) return
         const message = err instanceof Error ? err.message : 'Failed to load ratios'
         // Clear stale rows/totals on error so failed requests never display old filter results.
-        setListState({
+        setListState((prev) => ({
+          ...prev,
           items: [],
           total: 0,
           totalPages: 0,
           settledKey: activeKey,
           error: message,
-        })
+        }))
       })
 
     return () => {
       controller.abort()
     }
-  }, [activeKey, mode, query])
+  }, [activeKey, requestKey])
 
   // useEffect refreshes /filter-options only when the three base thresholds change, avoiding
   // redundant option queries when paging, sorting, or toggling facet pills.
@@ -95,6 +107,7 @@ export function useRatiosData(mode: RatioMode, query: RatiosQueryState) {
 
     fetchFilterOptions(thresholds, controller.signal)
       .then((options) => {
+        if (controller.signal.aborted) return
         setFilterOptions(options)
         setFilterOptionsError(null)
       })
@@ -108,10 +121,15 @@ export function useRatiosData(mode: RatioMode, query: RatiosQueryState) {
     return () => {
       controller.abort()
     }
-  }, [query.min_gain_prob, query.min_profit_vs_change, query.min_signals, retryToken])
+  }, [query.min_gain_prob, query.min_profit_vs_change, query.min_signals, filterOptionsRetryToken])
 
   function retry() {
     setRetryToken((token) => token + 1)
+  }
+
+  function retryFilterOptions() {
+    setFilterOptionsError(null)
+    setFilterOptionsRetryToken((token) => token + 1)
   }
 
   // Derive isLoading during render so useEffect never calls setState synchronously.
@@ -121,10 +139,13 @@ export function useRatiosData(mode: RatioMode, query: RatiosQueryState) {
     items: listState.items,
     total: listState.total,
     totalPages: listState.totalPages,
+    settledPage: listState.page,
+    settledPageSize: listState.pageSize,
     isLoading,
     error: isLoading ? null : listState.error,
     filterOptions,
     filterOptionsError,
     retry,
+    retryFilterOptions,
   }
 }

@@ -19,7 +19,7 @@ if /i not "%CURRENT_DIR%"=="%PROJECT_ROOT%" (
 )
 
 :: Run the development server
-pnpm dev
+call pnpm dev
 set _EXIT_CODE=%ERRORLEVEL%
 
 :end

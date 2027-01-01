@@ -5,7 +5,7 @@ Vite + React 19 + TypeScript single-page application for `radar-ai`, managed as 
 ## Current UI Scope
 
 - **Global Header (`AppHeader`):** Branded `Radar AI` logo, horizontal navigation (`Ratios`, `GitHub`), and slate-blue dark (default) / light theme toggle.
-- **Best by Date (`RatiosView`):** Mobile-first ratios dashboard consuming `GET /api/v1/ratios/best-by-date` and `GET /api/v1/ratios/filter-options` with URL-synchronized filter pills (`Security`, `Time Frame`, `Eval`, `Gain Prob`, `Date`, `More filters`), desktop table (`@tanstack/react-table` v9) with sticky `Security` column and column selector, mobile expandable cards, and server-side pagination (`First`/`Previous`/`Next`/`Last`).
+- **Ratios Dashboard (`RatiosView`):** Mobile-first ratios dashboard supporting all four views (`Best by Date`, `Best Entries`, `Best Exits`, `All Ratios`) via a toolbar view selector and `?view=` URL parameter. Consumes `GET /api/v1/ratios/{best-by-date,best-entries,best-exits,all}` and `GET /api/v1/ratios/filter-options` with URL-synchronized filter pills (`Security`, `Time Frame`, `Eval`, `Gain Prob`, `Input Date`/`Exit Date`, `More filters`), desktop table (`@tanstack/react-table` v9) with sticky `Security` column and column selector, mobile expandable cards (with `Output Date` sorting), and server-side pagination (`First`/`Previous`/`Next`/`Last`).
 
 ## Prerequisites
 

@@ -1,6 +1,6 @@
 /**
- * Desktop-only Columns visibility popover for toggling the 11 optional columns
- * and resetting back to the 20 default visible columns.
+ * Desktop-only Columns visibility popover for toggling optional columns
+ * and resetting back to the default visible column set.
  */
 
 import type { ColumnVisibilityState } from '@tanstack/react-table'
@@ -74,7 +74,7 @@ export function RatiosColumnsPopover({
                     checked={isVisible}
                     onCheckedChange={(checked) => toggleColumn(id, Boolean(checked))}
                   />
-                  <span className="truncate">{COLUMN_LABELS[id] ?? id}</span>
+                  <span className="truncate">{COLUMN_LABELS[id]}</span>
                 </label>
               )
             })}

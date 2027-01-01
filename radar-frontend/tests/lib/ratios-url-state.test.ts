@@ -8,9 +8,11 @@ import {
   getPaginationRange,
   hasActiveFilters,
   mergeSelectedOptions,
+  parseRatioModeFromSearch,
   parseRatiosQueryFromSearch,
   serializeRatiosQueryToSearch,
 } from '../../src/lib/ratios-url-state.ts'
+import { DEFAULT_RATIO_MODE, RATIO_MODE_LIST, RATIO_MODES } from '../../src/types/ratios.ts'
 
 const SYMBOL_PRIMARY = 'AKAM'
 const SYMBOL_SECONDARY = 'SPX'
@@ -24,9 +26,27 @@ describe('ratios-url-state', () => {
       '?page=0&page_size=999&evaluate=Hold&sort_by=ratio_id',
     )
     assert.deepEqual(invalid, DEFAULT_RATIOS_QUERY)
+    assert.equal(parseRatioModeFromSearch(''), DEFAULT_RATIO_MODE)
+    assert.equal(parseRatioModeFromSearch('?view=unknown'), DEFAULT_RATIO_MODE)
+    for (const mode of RATIO_MODE_LIST) {
+      assert.equal(parseRatioModeFromSearch(`?view=${mode}`), mode)
+    }
+    assert.equal(serializeRatiosQueryToSearch(DEFAULT_RATIOS_QUERY), 'view=best-by-date')
+
+    const parsedEdge = parseRatiosQueryFromSearch(
+      '?date_from=2026-02-31&date_to=2024-02-29&min_gain_prob=0.6001&min_profit_vs_change=0.01001',
+    )
+    assert.equal(parsedEdge.date_from, null)
+    assert.equal(parsedEdge.date_to, '2024-02-29')
+    assert.equal(parsedEdge.min_gain_prob, 0.6)
+    assert.equal(parsedEdge.min_profit_vs_change, 0.01)
+
+    const invertedDates = parseRatiosQueryFromSearch('?date_from=2026-12-31&date_to=2026-01-01')
+    assert.equal(invertedDates.date_from, '2026-01-01')
+    assert.equal(invertedDates.date_to, '2026-12-31')
   })
 
-  it('round-trips active filters, sorting, and pagination through URL search params', () => {
+  it('round-trips active view, filters, sorting, and pagination through URL search params', () => {
     const state = {
       ...DEFAULT_RATIOS_QUERY,
       page: 2,
@@ -43,7 +63,8 @@ describe('ratios-url-state', () => {
       date_from: '2026-01-01',
       date_to: '2026-12-31',
     }
-    const serialized = serializeRatiosQueryToSearch(state)
+    const serialized = serializeRatiosQueryToSearch(state, RATIO_MODES.bestExits)
+    assert.equal(parseRatioModeFromSearch(`?${serialized}`), RATIO_MODES.bestExits)
     assert.deepEqual(parseRatiosQueryFromSearch(`?${serialized}`), state)
     assert.equal(hasActiveFilters(state), true)
     assert.equal(countMoreFilterOverrides(state), 3)

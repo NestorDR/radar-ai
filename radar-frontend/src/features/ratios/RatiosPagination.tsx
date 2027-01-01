@@ -19,6 +19,8 @@ import { cn } from '@/lib/utils'
 interface RatiosPaginationProps {
   page: number
   pageSize: number
+  displayPage: number
+  displayPageSize: number
   visibleCount: number
   total: number
   totalPages: number
@@ -30,6 +32,8 @@ interface RatiosPaginationProps {
 export function RatiosPagination({
   page,
   pageSize,
+  displayPage,
+  displayPageSize,
   visibleCount,
   total,
   totalPages,
@@ -37,12 +41,12 @@ export function RatiosPagination({
   onPageChange,
   onPageSizeChange,
 }: RatiosPaginationProps) {
-  const { start, end } = getPaginationRange(page, pageSize, total, visibleCount)
+  const { start, end } = getPaginationRange(displayPage, displayPageSize, total, visibleCount)
   const isOutOfRange = totalPages > 0 && page > totalPages
 
   return (
     <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-xs text-muted-foreground">
-      <div className="font-mono tabular-nums">
+      <div className={cn('font-mono tabular-nums', isLoading && 'opacity-65')}>
         Showing <span className="font-medium text-foreground">{start}</span>–
         <span className="font-medium text-foreground">{end}</span> of{' '}
         <span className="font-medium text-foreground">{total.toLocaleString()}</span>
@@ -73,14 +77,14 @@ export function RatiosPagination({
 
         <div className="flex items-center gap-1.5">
           <span className={cn('font-mono tabular-nums', isOutOfRange && 'font-medium text-destructive')}>
-            Page {totalPages === 0 ? 0 : page} of {totalPages}
+            Page {totalPages === 0 ? 0 : displayPage} of {totalPages}
           </span>
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => onPageChange(1)}
-            disabled={isLoading || page <= 1}
+            disabled={isLoading || totalPages === 0 || page <= 1}
             aria-label="First page"
           >
             <ChevronsLeft className="size-3.5" aria-hidden="true" />
@@ -93,7 +97,7 @@ export function RatiosPagination({
             onClick={() =>
               onPageChange(totalPages > 0 ? Math.min(page - 1, totalPages) : 1)
             }
-            disabled={isLoading || page <= 1}
+            disabled={isLoading || totalPages === 0 || page <= 1}
             aria-label="Previous page"
           >
             <ChevronLeft className="size-3.5" aria-hidden="true" />

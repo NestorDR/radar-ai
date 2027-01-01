@@ -8,6 +8,8 @@ import {
   formatPercent,
   getPerplexityFinanceUrl,
   getProfitVsChangeBarWidth,
+  getResultTone,
+  isBullMarket,
 } from '@/lib/ratios-format'
 import { cn } from '@/lib/utils'
 
@@ -25,7 +27,7 @@ export function SecurityLink({ symbol, className }: { symbol: string; className?
 }
 
 export function MarketBadge({ market, className }: { market: string; className?: string }) {
-  const isBull = market === 'Bull'
+  const isBull = isBullMarket(market)
   return (
     <Badge
       variant="outline"
@@ -68,15 +70,14 @@ export function LastResultPill({
   value: number | null
   className?: string
 }) {
-  const isNegative = value !== null && value < 0
-  const isPositive = value !== null && value > 0
+  const tone = getResultTone(value)
   return (
     <span
       className={cn(
         'rounded px-1.5 py-0.5 font-mono font-bold tabular-nums',
-        isNegative && 'bg-radar-bear-bg text-radar-bear',
-        isPositive && 'bg-radar-bull-bg text-radar-bull',
-        !isNegative && !isPositive && 'text-muted-foreground',
+        tone === 'negative' && 'bg-radar-bear-bg text-radar-bear',
+        tone === 'positive' && 'bg-radar-bull-bg text-radar-bull',
+        tone === 'neutral' && 'text-muted-foreground',
         className,
       )}
     >

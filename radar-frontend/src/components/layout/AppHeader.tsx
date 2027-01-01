@@ -13,7 +13,7 @@ import type { ThemeMode } from '@/hooks/use-theme'
 interface AppHeaderProps {
   theme: ThemeMode
   onToggleTheme: () => void
-  onResetHome?: () => void
+  onResetHome: () => void
 }
 
 const GITHUB_REPO_URL = 'https://github.com/NestorDR/radar-ai'
@@ -21,7 +21,6 @@ const GITHUB_REPO_URL = 'https://github.com/NestorDR/radar-ai'
 export function AppHeader({ theme, onToggleTheme, onResetHome }: AppHeaderProps) {
   function handleHomeClick(event: MouseEvent<HTMLAnchorElement>) {
     if (
-      !onResetHome ||
       event.button !== 0 ||
       event.metaKey ||
       event.ctrlKey ||
