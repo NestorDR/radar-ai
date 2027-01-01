@@ -76,7 +76,6 @@ symbols:
   - 'EDC'     # 3x long
   - 'EDZ'     # 3x inverse
   - 'VGK'     # Europe
-  - 'CIBR'    # Cybersecurity ETF
   - 'IGV'     # Tech-Software ETF
   - 'AAPL'    # Individual stocks
   - 'ADBE'
@@ -105,6 +104,8 @@ symbols:
   - 'TSM'
   - 'V'
   - 'WMT'
+  - 'BUG'     # Cybersecurity ETFs
+  - 'CIBR'
   - 'CRWD'    # Cybersecurity stocks
   - 'DDOG'
   - 'FTNT'
