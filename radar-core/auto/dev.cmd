@@ -1,5 +1,5 @@
 :: auto/dev.cmd
-:: Purpose: Run the radar_core package entrypoint in development mode
+:: Purpose: Run the radar_core package entrypoint in development mode in the current console (blocking)
 :: Usage: auto\dev.cmd [args]
 
 @echo off
