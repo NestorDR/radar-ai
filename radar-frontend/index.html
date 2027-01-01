@@ -4,7 +4,18 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>radar-frontend</title>
+    <title>Radar AI — Best by Date</title>
+    <script>
+      // Apply dark class before first paint so dark-default users never see a light flash.
+      // Keep the 'radar-theme' storage key in sync with src/hooks/use-theme.ts.
+      try {
+        if (localStorage.getItem('radar-theme') !== 'light') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

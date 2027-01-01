@@ -1,0 +1,30 @@
+// TypeScript rules for Node.js unit tests under tests/ (runs via `node --test`).
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.test.tsbuildinfo",
+    "target": "es2023",
+    "lib": [
+      "ES2023"
+    ],
+    "types": [
+      "node"
+    ],
+    "skipLibCheck": true,
+    "module": "nodenext",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": [
+    "tests",
+    "src/types",
+    "src/lib/ratios-format.ts",
+    "src/lib/ratios-url-state.ts",
+    "src/lib/ratios-api.ts"
+  ]
+}

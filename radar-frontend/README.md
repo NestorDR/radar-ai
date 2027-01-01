@@ -1,6 +1,11 @@
 # Radar Frontend — Web Application
 
-Vite + React + TypeScript single-page application for `radar-ai`, managed as an independent `pnpm` subproject.
+Vite + React 19 + TypeScript single-page application for `radar-ai`, managed as an independent `pnpm` subproject.
+
+## Current UI Scope
+
+- **Global Header (`AppHeader`):** Branded `Radar AI` logo, horizontal navigation (`Ratios`, `GitHub`), and slate-blue dark (default) / light theme toggle.
+- **Best by Date (`RatiosView`):** Mobile-first ratios dashboard consuming `GET /api/v1/ratios/best-by-date` and `GET /api/v1/ratios/filter-options` with URL-synchronized filter pills (`Security`, `Time Frame`, `Eval`, `Gain Prob`, `Date`, `More filters`), desktop table (`@tanstack/react-table` v9) with sticky `Security` column and column selector, mobile expandable cards, and server-side pagination (`First`/`Previous`/`Next`/`Last`).
 
 ## Prerequisites
 
@@ -19,9 +24,10 @@ pnpm install
 Run from `radar-frontend/`:
 
 - Start dev server: `auto\dev.cmd` (or `pnpm dev`)
-- Lint and type-check: `auto\lint.cmd`
-- Build production bundle (`dist/`): `auto\build.cmd`
-- Preview production build: `pnpm run preview`
+- Lint and type-check: `auto\lint.cmd` (or `pnpm lint` and `pnpm typecheck`)
+- Run pure-logic unit tests: `pnpm test`
+- Build production bundle (`dist/`): `auto\build.cmd` (or `pnpm build`)
+- Preview production build: `pnpm preview`
 
 ## Configuration
 

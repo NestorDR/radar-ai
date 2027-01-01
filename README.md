@@ -6,7 +6,7 @@ Polyglot monorepo for **Radar AI**: quantitative market ratio analysis combined 
 
 Evolution of the Radar platform ([`radar-core`](https://github.com/NestorDR/radar-core) and [`radar-infra`](https://github.com/NestorDR/radar-infra)) developed as a final project for the [LIDR AI Engineering program](https://lidr.notion.site/ai-engineering). Each subproject is isolated with its own toolchain, dependencies, and lockfile to avoid cross-stack coupling.
 
-## Planned Architecture
+## Architecture
 
 - **`radar-data/`**: Shared Pydantic v2 contracts and consolidated SQL schemas/migrations (`public` and `radar_ai`).
 - **`radar-core/`**: Quantitative batch engine (Polars, Numba, TA-Lib) computing daily/weekly market ratios.
@@ -25,7 +25,7 @@ radar-ai/
 ├── radar-backend/          # FastAPI service (ratios REST API, health check, future RAG and agents)
 ├── radar-core/             # Quantitative batch engine (Polars, Numba, TA-Lib)
 ├── radar-data/             # Shared Pydantic v2 contracts and consolidated SQL schemas/migrations
-├── radar-frontend/         # Web application (Vite, React 19, TypeScript, Tailwind CSS, shadcn/ui)
+├── radar-frontend/         # Web application (Vite, React 19, TypeScript, Tailwind)
 ├── radar-ops/              # Docker Compose (dev/prod), Caddy, systemd timers, Hetzner DNS Terraform, and operational scripts
 ├── .editorconfig           # Editor formatting defaults across IDEs
 ├── .gitattributes          # Cross-platform line endings (Windows dev / Linux deploy)
@@ -44,7 +44,7 @@ radar-ai/
 
 ## Documentation
 
-Package-level documentation, setup commands, and local `AGENTS.md` guidelines live inside each subproject directory as it is added.
+Package-level documentation, setup commands, and local `AGENTS.md` guidelines live inside each subproject directory.
 
 ## License
 

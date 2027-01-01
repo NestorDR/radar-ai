@@ -1,9 +1,10 @@
-// Root TypeScript configuration referencing the app and Node configs.
+// Root TypeScript configuration referencing the app, Node, and test configs.
 {
   "files": [],
   "references": [
     { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tsconfig.test.json" }
   ],
   "compilerOptions": {
     "paths": {
