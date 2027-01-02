@@ -6,10 +6,10 @@ from decimal import Decimal
 from typing import ClassVar
 
 # --- App modules ---
-from radar_data.models.base_model import BaseModel
+from radar_data.models.base_model import RadarBaseModel
 
 
-class DailyData(BaseModel):
+class DailyData(RadarBaseModel):
     """Daily OHLCV price record mapped to ``public.daily_data``."""
 
     __tablename__: ClassVar[str] = 'daily_data'

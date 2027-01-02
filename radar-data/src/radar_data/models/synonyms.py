@@ -4,10 +4,10 @@
 from typing import ClassVar
 
 # --- App modules ---
-from radar_data.models.base_model import BaseModel
+from radar_data.models.base_model import RadarBaseModel
 
 
-class Synonyms(BaseModel):
+class Synonyms(RadarBaseModel):
     """Quote-provider ticker synonym mapped to ``public.synonyms``."""
 
     __tablename__: ClassVar[str] = 'synonyms'

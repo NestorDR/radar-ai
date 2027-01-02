@@ -9,10 +9,10 @@ from typing import ClassVar, Final
 from pydantic import Field
 
 # --- App modules ---
-from radar_data.models.base_model import BaseModel
+from radar_data.models.base_model import RadarBaseModel
 
 
-class Ratios(BaseModel):
+class Ratios(RadarBaseModel):
     """Strategy evaluation metrics mapped to ``public.ratios``.
 
     Permissive defaults allow incremental population during strategy runs before

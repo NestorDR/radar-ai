@@ -4,10 +4,10 @@
 from typing import ClassVar
 
 # --- App modules ---
-from radar_data.models.base_model import BaseModel
+from radar_data.models.base_model import RadarBaseModel
 
 
-class Strategies(BaseModel):
+class Strategies(RadarBaseModel):
     """Speculation/investment strategy definition mapped to ``public.strategies``."""
 
     __tablename__: ClassVar[str] = 'strategies'

@@ -1,7 +1,7 @@
 # src/radar_data/models/__init__.py
 
 # --- App modules ---
-from radar_data.models.base_model import BaseModel as BaseModel
+from radar_data.models.base_model import RadarBaseModel as RadarBaseModel
 from radar_data.models.daily_data import DailyData as DailyData
 from radar_data.models.ratios import (
     RATIOS_CONFLICT_COLUMNS as RATIOS_CONFLICT_COLUMNS,

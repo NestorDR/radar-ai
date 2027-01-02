@@ -8,11 +8,11 @@ from psycopg import sql
 from pydantic import Field
 
 # --- App modules ---
-from radar_data.models.base_model import BaseModel
+from radar_data.models.base_model import RadarBaseModel
 from radar_data.models.synonyms import Synonyms
 
 
-class Securities(BaseModel):
+class Securities(RadarBaseModel):
     """Marketable financial instrument mapped to ``public.securities``."""
 
     __tablename__: ClassVar[str] = 'securities'

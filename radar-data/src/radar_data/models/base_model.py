@@ -4,10 +4,10 @@
 from typing import ClassVar
 
 # --- Third Party Libraries ---
-from pydantic import BaseModel as PydanticBaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict
 
 
-class BaseModel(PydanticBaseModel):
+class RadarBaseModel(BaseModel):
     """Shared Pydantic v2 base model for ``public`` database table entities."""
 
     # extra='forbid' rejects unknown fields when loading rows;
